@@ -1,5 +1,7 @@
 # ReleaseProof v1: private integration workspace
 
+> **Do not deploy the private proof path.** The initial gnark prototype used a version affected by upstream soundness advisories. Recompile with a patched release, regenerate all proof parameters, and re-run end-to-end tests before using any verifier or proof.
+
 This is a private development workspace, not a public release, a hackathon submission, or an audited production system. Retain build timestamps. Confirm organizers' rules for pre-kickoff work before reusing it in a submission. Never use Mainnet or production upgrade keys for these fixtures.
 
 No agents or x402 form part of the product. Approvals remain human.
