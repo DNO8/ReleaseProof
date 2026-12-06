@@ -1,5 +1,6 @@
 import { setCopy, translate } from "./i18n.js";
 import "./style.css";
+import { animateHero } from "./hero-motion.js";
 import { createHosted, showEvidence, CANDIDATE } from "./hosted.js";
 import { PasskeyKit, PasskeySigner } from "passkey-kit";
 import { IndexedDBStorage } from "passkey-kit/storage";
@@ -303,3 +304,4 @@ action("submit",async () => {
 if (import.meta.env.VITE_RELEASEPROOF_TESTNET_CONTRACT) $("target").value = import.meta.env.VITE_RELEASEPROOF_TESTNET_CONTRACT;
 if (import.meta.env.VITE_RELEASEPROOF_TARGET_WASM) $("hash").value = import.meta.env.VITE_RELEASEPROOF_TARGET_WASM;
 render();
+animateHero();

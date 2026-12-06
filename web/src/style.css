@@ -7,7 +7,7 @@
 /* Product overview: the release workspace, not a simulated terminal. */
 :root{--bg:#101112;--panel:#181a1d;--txt:#f4f5f4;--muted:#b1b8b6;--line:#343a3b;--mint:#9bf5c5}
 main{max-width:1320px;padding:0 clamp(16px,4vw,54px) 70px}
-.site-nav{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid var(--line)}
+.site-nav{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:14px;background:transparent}
 .wordmark{display:inline-flex;align-items:center;gap:9px;color:var(--txt);font-weight:750;text-decoration:none;letter-spacing:-.03em}
 .brand-mark{display:block;flex:none;width:32px;height:32px}
 .nav-tools{display:flex;align-items:center;gap:16px}.nav-github{color:var(--muted);text-decoration:none}.nav-github:hover{color:var(--txt)}
@@ -51,10 +51,12 @@ main{max-width:1320px;padding:0 clamp(16px,4vw,54px) 70px}
 .terminal-caption{margin:0;font-size:.73rem;color:var(--muted)}
 @media(prefers-reduced-motion:reduce){[data-release-panel]:not([hidden]) .terminal-log{animation:none}}
 
-/* Full-bleed decoration only: keep the hero grid and all controls in place. */
+/* One full-bleed backdrop for the transparent nav and hero. */
 body{container-type:inline-size}
-.hero{position:relative;isolation:isolate}
+.masthead{position:relative;isolation:isolate}
 .hero-heatwave{position:absolute;inset-block:0;left:50%;width:100cqw;transform:translateX(-50%);z-index:-1;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse at 50% 97%,#22312b 0%,#191a28 32%,transparent 76%)}
 .hero-heatwave .heatwave-container{opacity:.74}
-.hero-heatwave::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--bg),transparent 15%,transparent 83%,var(--bg)),linear-gradient(90deg,#101112c7 0%,#101112a8 27%,#10111205 58%,#10111224 92%,#10111255)}
-@media(max-width:880px){.hero-heatwave::after{background:linear-gradient(0deg,var(--bg),transparent 14%,#1011129c 55%,#101112da 86%,var(--bg))}}
+.hero-heatwave::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--bg),transparent 15%,transparent 83%,#101112a8),linear-gradient(90deg,#101112c7 0%,#101112a8 27%,#10111205 58%,#10111224 92%,#10111255)}
+@media(max-width:880px){.hero-heatwave::after{background:linear-gradient(0deg,var(--bg),transparent 14%,#1011129c 55%,#101112c4 86%,#101112a8)}}
+
+.site-nav .language-control select{background:#181a1d99}
