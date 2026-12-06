@@ -68,5 +68,17 @@ Passkey Kit gives maintainers browser approvals without seed phrases. Soroban is
 > [!WARNING]
 > **Prototype only.** Do not use Mainnet, real funds or production upgrade keys. The local ZK circuit uses disposable test parameters; neither that setup nor old prototype revisions are suitable for production. ReleaseProof proves approval and execution of specific bytes, not that those bytes are secure or correspond to a GitHub commit. Independent CI provenance and a security audit are not included.
 
+## Build Your Bridge submission
+
+**Challenge:** Build Your Bridge. **Track:** Open / Builder Tools.
+
+| Ecosystem tool | Integration and evidence | Bonus status |
+| --- | --- | --- |
+| Passkey Kit / Smart Wallets | Two separate passkeys authorize the same upgrade. [Confirmed Stellar Testnet execution](web/evidence/vercel-testnet.json). | Listed ecosystem tool, demonstrated on Testnet. |
+| ZK on Soroban | A real two-approval proof authorizes an upgrade in a [local Soroban VM](evidence/private-soroban-vm.json); not deployed to Testnet. | Listed ecosystem tool; bonus eligibility for the local integration is not confirmed. |
+| Caatinga | Builds both exact WASMs and supports reproduction; see the [build guide](tools-caatinga/README.md). | Development tooling, not one of the listed bonus tools. |
+
+The challenge offers a bonus for using at least two listed ecosystem tools. We do not claim that the bonus has been awarded. The separate Stellar Payments challenge is not the submission target; ReleaseProof does not integrate Fystack or Gaian.
+
 > [!NOTE]
-> For Build Your Bridge, the proposed track is **Open / Builder Tools**. Initial prototyping and Testnet verification predate the announced Dec 8 building period. The Git history preserves that timeline; this repository is not a claim of eligibility or a completed submission.
+> Initial prototyping and Testnet verification predate the announced Dec 8 building period. The Git history preserves that timeline; this repository is not a claim of eligibility or a completed submission.
