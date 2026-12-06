@@ -1,0 +1,18 @@
+{
+  "environment": "Stellar Testnet",
+  "web": "https://releaseproof-stellar.vercel.app/",
+  "authenticator": "Chromium virtual WebAuthn authenticator; two different credentials, not two people or physical devices",
+  "viewport": { "width": 390, "height": 844 },
+  "oneApproval": {
+    "result": "HostError: Error(Auth, InvalidAction)",
+    "broadcast": false
+  },
+  "twoApprovals": {
+    "contract": "CBEIMXI3HCLQITSWECTIW4QD6PSCTSGH67NBH77L5HFHWB6X3SJV2ZR5",
+    "ledger": 6100670,
+    "method": "upgrade_public",
+    "authorizationEntries": 2,
+    "transaction": "1ab73dc8e22aa080375ed97700161b090332ce683ef792729aff3c62f4644984",
+    "candidateWasmSha256": "c843d205aea2353a7d7add77888d34717b09bd51062cf87e1b2d3448c1acb56a"
+  }
+}

@@ -1,55 +1,70 @@
-# ReleaseProof v1: private integration workspace
+# ReleaseProof
 
-> **Do not deploy the private proof path.** The initial gnark prototype used a version affected by upstream soundness advisories. The local QA was repeated on patched v0.16.5 with new disposable parameters. Do not use the old revision, the temporary test setup or this unaudited prototype to authorize a live upgrade.
+**Two people approve the exact WASM. Soroban decides whether the contract can upgrade.**
 
-This is a private development workspace, not a public release, a hackathon submission, or an audited production system. Retain build timestamps. Confirm organizers' rules for pre-kickoff work before reusing it in a submission. Never use Mainnet or production upgrade keys for these fixtures.
+ReleaseProof is a Stellar builder tool for teams that maintain upgradeable smart contracts. A review in GitHub can say the code was approved, but it does not enforce which binary gets installed. ReleaseProof makes two distinct approvals a condition of the upgrade itself, bound to the network, contract, proposal nonce and SHA-256 of the candidate WASM. A reviewer can independently check what ended up on-chain.
 
-No agents or x402 form part of the product. Approvals remain human.
+> [!TIP]
+> **Judging the demo?** [Open ReleaseProof on Vercel](https://releaseproof-stellar.vercel.app/) or go straight to a [confirmed upgrade on Stellar Testnet](https://stellar.expert/explorer/testnet/tx/1ab73dc8e22aa080375ed97700161b090332ce683ef792729aff3c62f4644984). The browser demo creates a temporary Testnet fee payer; you do not need a personal wallet, seed phrase or real funds.
 
-[Hosted demo on Vercel](https://releaseproof-stellar.vercel.app/): repeat the transparent Passkey Kit flow on Stellar Testnet. The private ZK flow remains a separate local verification.
+## Try it
 
-## What v1 must demonstrate
+1. Start a Testnet session and ask Friendbot for test XLM. Keep the tab open: the temporary fee key exists only in that page's memory.
+2. Create two distinct passkeys, one for the maintainer and one for the reviewer. The demo deploys a fresh contract for those two roles.
+3. Approve with one passkey and select **Probar una sola aprobación**. The RPC refuses the simulation, the nonce stays unchanged, and no upgrade transaction is sent.
+4. Approve with the other passkey and select **Ejecutar con dos aprobaciones**. The demo submits the transaction, checks the nonce and hashes the installed WASM, then gives you an explorer link.
 
-1. A reproducible Caatinga workflow for building the original and proposed WASM, recording exact SHA-256 digests, inspecting the active version and reproducing the deployment.
-2. Two independently enrolled Passkey Kit credentials authorize the same target, network, version/nonce and WASM. A browser login is not an upgrade approval.
-3. A Soroban validator checks a genuine proof that two distinct authorized roles approved the same statement. A relayer submits the private update without either wallet address, signature, credential ID, or approval transaction appearing on chain. The public mode is a separate baseline, not a privacy mode.
-4. A verifier independent of the UI can observe the update, including the prior and new WASM hash. GitHub provenance, reproducibility, authorization and ledger execution are separate claims.
+> [!IMPORTANT]
+> **Testnet and local ZK are separate results.** The hosted flow makes both smart-wallet approvals visible on Stellar Testnet. The private flow verified actual two-passkey approvals with a real ZK proof and changed the WASM in a **local Soroban VM**; it is not deployed or runnable from the public demo. Two test credentials are not proof that two people independently reviewed the code.
 
-## Privacy design and remaining risks
+## Verify the result
 
-The contract fixes a mutually exclusive policy at construction. A private-policy instance never accepts the public method as a shortcut. The statements bind network ID, target contract, current nonce and proposed bytecode. At an upgrade, reject stale statements before verifying approvals and increment the nonce atomically with the successful WASM update.
+| Evidence | What it shows |
+| --- | --- |
+| [Testnet transaction](https://stellar.expert/explorer/testnet/tx/1ab73dc8e22aa080375ed97700161b090332ce683ef792729aff3c62f4644984) · [Contract](https://stellar.expert/explorer/testnet/contract/CBEIMXI3HCLQITSWECTIW4QD6PSCTSGH67NBH77L5HFHWB6X3SJV2ZR5) | Two Passkey Kit wallet approvals changed the same contract from v1 to v2. One approval was rejected in an earlier simulation. |
+| [Vercel browser run](web/evidence/vercel-testnet.json) · [Earlier Testnet run](web/evidence/testnet-public.json) | The Vercel run exercised both passkeys at a mobile-width viewport. The earlier receipt also records setup and before/after WASM digests. |
+| [Local ZK receipt](evidence/private-soroban-vm.json) · [Proof results](zk/RESULT.md) | The local verifier accepted the exact proposal and rejected an altered candidate and proof replay. |
+| [Caatinga build instructions](tools-caatinga/README.md) | Rebuild both WASMs with pinned tooling and independently check the executable returned by Testnet RPC. |
 
-For private authorizations, do not post WebAuthn assertions or Stellar wallet approval operations and then claim the ZK proof hides accounts. The proof must check a private credential's membership in the appropriate role and an actual assertion for this exact challenge. Distinctness must be constrained by the circuit or by enforced disjoint enrollment. If role membership is public and there is only one candidate per role, identity is inferable regardless of ZK. Provers may see assertions in a centralized design; state that explicitly, or generate proofs on the approvers' own devices. Do not treat address privacy as network anonymity.
+<details>
+<summary>Check the historical deployed WASM directly from Stellar RPC</summary>
 
-The verification key and verifier must be pinned to an immutable or equivalently guarded contract. Production requires a properly generated and reviewed proof setup, reviewed circuit/origin policy, and a governance policy for future verifier/root changes. The authorized next WASM can change governance semantics: review that separately from proving it came from CI.
+```sh
+cd tools-caatinga
+npm ci --ignore-scripts
+node verify-live-testnet.mjs \
+  CBEIMXI3HCLQITSWECTIW4QD6PSCTSGH67NBH77L5HFHWB6X3SJV2ZR5 \
+  c843d205aea2353a7d7add77888d34717b09bd51062cf87e1b2d3448c1acb56a
+```
 
-## Acceptance matrix
+The script compares the contract's active hash with the candidate and recomputes SHA-256 from WASM returned by the RPC. Stellar Testnet resets can remove historical fixtures; a fresh demo run creates a new contract.
 
-| Scenario | Expected observable outcome |
-|---|---|
-| One approval | Reject; same installed WASM and nonce |
-| Same credential repeated | Reject |
-| Credential not authorized for the expected role | Reject |
-| Valid signer, wrong WebAuthn origin or challenge | Reject |
-| Approval for other release, network, or contract | Reject |
-| Already consumed proposal or stale nonce | Reject |
-| Signed WASM differs from intended artifact | Reject |
-| Two distinct valid approvals | Confirm on Testnet; same contract address, updated WASM and nonce |
-| Independent review of private transaction | No approver addresses, raw assertions or signatures exposed; read the active WASM directly from Stellar |
-| Wrong or missing proof | Reject; no public signing fallback on private-policy instance |
+</details>
 
-Do not mark an item passed on the basis of scaffolding, a simulated signer, or an unrelated successful proof. The older Ed25519 fixture remains separate evidence about the threshold policy only.
+## Run locally
 
-## Developer entry points
+Requires Node.js 22+ and a passkey-capable browser. Use `http://localhost:5173` exactly for the local passkeys.
 
-- `contract/`: gate and local Soroban tests. Run `cargo test --locked` from that directory (a single build job may help on smaller machines).
-- `tools-caatinga/`: version-pinned build, checksums, and read-only live verification. See its README for exact prerequisites and for the explicitly gated deployment flow.
-- `web/`: Passkey Kit Testnet UI and local relayer. Keep private key material in an untracked local secret, never in a `VITE_` variable. See its README for the transparent baseline.
-- `zk/`: experimental circuits and verifier. Check their verification status and compatibility before deploying a gate. A proof from a different circuit/key is not interchangeable.
+```sh
+git clone https://github.com/DNO8/ReleaseProof.git
+cd ReleaseProof/web
+npm ci
+npm test
+npm run build:hosted
+npm exec vite preview -- --host localhost --port 5173 --strictPort
+```
 
-`./reproduce-private-qa.sh` uses the Caatinga-built gate WASMs in an isolated Soroban VM. Without fixture inputs it only prints a challenge for the exact candidate. With both `RP_PRIVATE_FIXTURE` and `RP_VERIFIER_WASM` pointing to the proof JSON and verifier WASM, it verifies that actual proof against the matching candidate, checks private mode has no public bypass, rejects changed bytes and stale nonce, and requires a successful in-place upgrade. This fixture is never a live deployment.
+- [`web/`](web/README.md): Passkey Kit, browser flow, and a separate loopback-only development mode.
+- [`contract/`](contract/src/lib.rs): Rust/Soroban upgrade gate; the public and private policies are mutually exclusive.
+- [`tools-caatinga/`](tools-caatinga/README.md): pinned builds, deployment plan and read-only ledger verifier.
+- [`zk/`](zk/README.md): experimental two-role proof and reproduction guidance.
 
-## Recorded verification
+## Why Stellar?
 
-- [Transparent Testnet browser flow](web/evidence/testnet-public.json): upload, one-approval simulation rejected, two approvals confirmed and active candidate WASM read independently. This lane exposes approving smart wallets.
-- [Private local Soroban VM](evidence/private-soroban-vm.json): real two-passkey proof changed the exact Caatinga-built WASM, and invalid candidate/replay were rejected. No private-mode network deployment.
+Passkey Kit gives maintainers browser approvals without seed phrases. Soroban is the enforcement point: a deployment operator cannot complete the gated upgrade with only one of the two required authorizations. The updated executable can be checked from the ledger without relying on the dashboard. Caatinga produces the exact build that the parties approve. No agent decides or signs; no x402 payment is involved.
+
+> [!WARNING]
+> **Prototype only.** Do not use Mainnet, real funds or production upgrade keys. The local ZK circuit uses disposable test parameters; neither that setup nor old prototype revisions are suitable for production. ReleaseProof proves approval and execution of specific bytes, not that those bytes are secure or correspond to a GitHub commit. Independent CI provenance and a security audit are not included.
+
+> [!NOTE]
+> For Build Your Bridge, the proposed track is **Open / Builder Tools**. Initial prototyping and Testnet verification predate the announced Dec 8 building period. The Git history preserves that timeline; this repository is not a claim of eligibility or a completed submission.
