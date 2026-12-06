@@ -5,6 +5,8 @@ import { Api, assembleTransaction, Server } from "@stellar/stellar-sdk/rpc";
 import { TESTNET_RPC, WALLET_WASM, upgradeParams, checkAuthorizationScope, checkContract } from "../src/scope.js";
 import { TEAM_PROFILE, STELLAR_NETWORK, guardEntry, parseBlob, roleEntry, round, teamLedgerSequence } from "../src/team-protocol.js";
 
+import { draftNotice, sendNotice } from "./github-notice.mjs";
+
 const [cmd,file,...args] = process.argv.slice(2);
 const rpc = new Server(TESTNET_RPC);
 const env = {profile:TEAM_PROFILE,network:STELLAR_NETWORK};
@@ -14,7 +16,7 @@ const BASE = digest(code("base")), CANDIDATE = digest(code("candidate"));
 const nap = ms => new Promise(r=>setTimeout(r,ms));
 const url = (hash) => "https://stellar.expert/explorer/testnet/tx/"+hash;
 
-if (!file) throw new Error("Usage: node tools/team.mjs <init|wallet|prepare|refresh|check|submit> ~/team.state.json [arguments]. Keep the state file private.");
+if (!file) throw new Error("Usage: node tools/team.mjs <init|wallet|prepare|refresh|notify|check|submit> ~/team.state.json [arguments]. Keep the state file private.");
 const state = cmd === "init" ? { ...env, seed:Keypair.random().secret(), wallets:{} } : load();
 if (cmd === "init") writeFileSync(file,JSON.stringify(state),{flag:"wx",mode:0o600});
 const payer = Keypair.fromSecret(state.seed);
@@ -108,6 +110,23 @@ async function ensureFresh(){
   if(!Number.isSafeInteger(seq) || !state.round || seq>=state.round.expiry) throw new Error("Expired or unknown signing round. Run refresh and request both approvals again.");
 }
 try {
+  if (cmd==="notify") {
+    const [repo, reviewer, flag] = args;
+    if (args.length < 2 || args.length > 3 || (flag && flag !== "--send")) throw new Error("Usage: node tools/team.mjs notify STATE owner/private-repo reviewer [--send]");
+    if (!state.round || !state.proposal || state.receipt || state.pending) throw new Error("No open signing round.");
+    const draft = draftNotice(state.round,state.proposal.origin,repo,reviewer);
+    if (!flag) {
+      out({mode:"draft",...draft,warning:"Review the contents. Use --send only for the intended private repository and reviewer."});
+    } else {
+      const roundId = digest(JSON.stringify([state.round.entries,state.round.expiry]));
+      if (state.notice?.round === roundId) throw new Error("This round was already announced: "+state.notice.issue);
+      await ensureFresh();
+      const issue = sendNotice(draft);
+      state.notice={round:roundId,issue};
+      save();
+      out({mode:"sent",issue,reviewer:draft.reviewer,approvalReceived:false});
+    }
+  } else {
   if((await rpc.getNetwork()).passphrase!==Networks.TESTNET) throw new Error("Refusing a non-Testnet network.");
   if(cmd==="init"){
     await fetch("https://friendbot.stellar.org/?addr="+payer.publicKey(),{signal:AbortSignal.timeout(15000)});
@@ -171,6 +190,7 @@ try {
       out({network:STELLAR_NETWORK,address:state.proposal.target,version,nonce,hash,ledger,approvedWasm:CANDIDATE,installedWasm:observed,explorer:url(hash)});
     }
   } else throw new Error("Unknown command.");
+  }
 } catch(e) {
   console.error(e?.message??"Testnet operation failed.");process.exitCode=1;
 }

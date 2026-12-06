@@ -1,6 +1,6 @@
 # Team pilot · Stellar Testnet only
 
-This is a separate prototype from the one-browser judge demo. It uses a CLI fee payer, two independently enrolled passkeys, and a static browser signer. No GitHub workflow, hosted signer, or public relayer. The bridge is an explicit JSON handoff: each participant sends their response back to the maintainer. Upload/build uses the two checked-in demo WASM files, not arbitrary binaries. This pilot does not retrofit an existing contract.
+This is a separate prototype from the one-browser judge demo. It uses a CLI fee payer, two independently enrolled passkeys, and a static browser signer. No GitHub Actions or public relayer. The bridge is an explicit JSON handoff: each participant sends their response back to the maintainer. Upload/build uses the two checked-in demo WASM files, not arbitrary binaries. This pilot does not retrofit an existing contract.
 
 ## Run the pilot
 
@@ -38,3 +38,15 @@ node tools/team.mjs init "$STATE"
    The CLI checks the exact role, invocation, authorization nonce and expiry, then simulates with authorization enforced before submission. It verifies the installed bytes and version over Testnet RPC and returns a public explorer receipt. If a transaction is pending, inspect its receipt rather than repeating commands.
 
 This is a pilot, not a production custody or onboarding flow. It has no shared proposal inbox, on-chain cancellation switch, identity verification, or background release job.
+
+## Optional: notify a reviewer via GitHub
+
+After preparing a signing round, preview an issue from the terminal. This first command stays local and prints the exact recipient and content. It does not call GitHub.
+
+```bash
+node tools/team.mjs notify "$STATE" your-team/private-repo reviewer-login
+```
+
+Only if the draft looks right, repeat with `--send`. Sending requires GitHub CLI already signed in, a **private** GitHub.com repository with Issues enabled, and a reviewer who can access that repository and the HTTPS signer page. The tool uses the specified login, not the repository owner by default. Prefer a dedicated private repo that will stay private; anyone with access can see proposal metadata. Never post signed JSON, local state, or keys to the issue.
+
+GitHub delivers the request, not the approval. The reviewer opens the link, checks the exact contract and WASM, and signs with their own passkey. The returned JSON still goes privately to the maintainer. If the round expires before both sign, refresh and draft a new notice. If issue creation times out, check the Issues tab before retrying. No Supabase, phone numbers, or GitHub Actions are needed for this pilot.

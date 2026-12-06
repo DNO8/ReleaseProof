@@ -33,3 +33,70 @@ test("refuses a malformed proposal or a different reviewed build",()=>{
   assert.throws(()=>round({...data,hash:"fa".repeat(32)}));
   assert.throws(()=>round({...data,nonce:0}));
 });
+
+import {draftNotice, sendNotice} from "../tools/github-notice.mjs";
+const noticeRound={...data,seed:"must-not-be-exported",walletReceipts:{maintainer:"11".repeat(32),reviewer:"22".repeat(32)}};
+const origin="https://team.example";
+const repo="team/reviews";
+test("drafts a reviewer-only link without exporting private state or signing",()=>{
+  const draft=draftNotice(noticeRound,origin,repo,"reviewer-one");
+  assert.match(draft.body, /^@reviewer-one /);
+  const payload=JSON.parse(decodeURIComponent(draft.body.match(/review\.html#([^\s)]+)/)[1]));
+  assert.equal(payload.role,"reviewer");
+  assert.equal(payload.hash,hash);
+  assert.equal(payload.seed,undefined);
+  assert.equal(payload.walletReceipts.reviewer,noticeRound.walletReceipts.reviewer);
+  assert.throws(()=>draftNotice(noticeRound,origin,repo,"person\n@other"));
+  assert.throws(()=>draftNotice(noticeRound,"http://localhost",repo,"person"));
+  assert.throws(()=>draftNotice({...noticeRound,entries:[entry(maintainer),entry(reviewer,{signed:true})].map(e=>e.toXDR("base64"))},origin,repo,"person"),/signed authorization/);
+});
+test("only sends to the checked private repo and passes body via stdin",()=>{
+  const draft=draftNotice(noticeRound,origin,repo,"person");
+  const info={nameWithOwner:repo,url:"https://github.com/"+repo,visibility:"PRIVATE",hasIssuesEnabled:true,isArchived:false};
+  assert.throws(()=>sendNotice(draft,args=>{
+    assert.equal(args[0],"repo");
+    return JSON.stringify({...info,visibility:"PUBLIC"});
+  }),/private/);
+  assert.throws(()=>sendNotice(draft,args=>{
+    assert.equal(args[0],"repo");
+    return JSON.stringify({...info,nameWithOwner:"other/reviews"});
+  }),/private/);
+  let called=0;
+  const issue=sendNotice(draft,(args,input)=>{
+    called++;
+    if (args[0]==="repo") {
+      assert.equal(args[2],repo);
+      return JSON.stringify(info);
+    }
+    assert.deepEqual(args.slice(-2),["--body-file","-"]);
+    assert.equal(input,draft.body);
+    return "https://github.com/team/reviews/issues/1";
+  });
+  assert.equal(called,2);
+  assert.equal(issue,"https://github.com/team/reviews/issues/1");
+});
+
+import {execFileSync} from "node:child_process";
+import {mkdtempSync, writeFileSync, rmSync} from "node:fs";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+import {fileURLToPath} from "node:url";
+
+test("the terminal previews a notice without GitHub or Testnet access",()=>{
+  const folder=mkdtempSync(join(tmpdir(),"rp-notice-fixture-"));
+  try {
+    const file=join(folder,"state.json");
+    const seed=Keypair.fromRawEd25519Seed(Buffer.alloc(32,4)).secret();
+    writeFileSync(file,JSON.stringify({profile:TEAM_PROFILE,network:STELLAR_NETWORK,seed,
+      round:noticeRound,proposal:{origin}}),{mode:0o600});
+    const cli=fileURLToPath(new URL("../tools/team.mjs",import.meta.url));
+    const result=execFileSync(process.execPath,[cli,"notify",file,repo,"reviewer-one"],{
+      encoding:"utf8",timeout:4000,env:{...process.env,PATH:""}
+    });
+    assert.equal(JSON.parse(result).mode,"draft");
+    assert.equal(JSON.parse(result).reviewer,"reviewer-one");
+    assert.ok(!result.includes(seed));
+  } finally {
+    rmSync(folder,{recursive:true,force:true});
+  }
+});

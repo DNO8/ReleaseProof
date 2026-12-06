@@ -99,3 +99,8 @@ body,.demo-content section{background-image:var(--film-grain)}
 .review-page select,.review-page textarea{width:100%;padding:10px;border:1px solid var(--line);background:var(--bg);color:var(--txt);border-radius:8px;font:inherit}
 .review-page textarea{min-height:9em;resize:vertical;overflow-wrap:anywhere;font-family:ui-monospace,monospace;font-size:.75rem}
 .team-status[data-error=true]{color:#ffb5a9}
+
+.workspace-notice{margin-top:12px;padding:10px 11px;border:1px solid #32423b;border-radius:8px;background:#192120;min-width:0}
+.workspace-notice p{margin:6px 0 3px;font-size:.79rem}
+.workspace-notice small{display:block;color:var(--muted);font-size:.72rem;line-height:1.4}
+.workspace-notice code{display:block;margin:6px 0;color:var(--txt);font-size:.75rem}
