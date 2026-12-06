@@ -20,24 +20,40 @@ const rpc = wallets.maintainer.kit.rpc;
 const hosted = import.meta.env.VITE_RELEASEPROOF_HOSTED === "1" ? createHosted(rpc) : null;
 let funded = !hosted;
 let upgraded = false;
+let refusalChecked = false;
 if (hosted) {
   showEvidence();
   $("hosted-fund").hidden = false;
   $("technical-inputs").hidden = true;
-  $("roles-help").textContent = "Cada rol tendrá una billetera distinta. La demo crea el contrato con ambas.";
+  $("hero-actions").hidden = false;
+  $("show-proof").addEventListener("click", () => {
+    $("evidence").hidden = false;
+    $("evidence").focus({preventScroll:true});
+  });
+  $("proposal-help").textContent = "La demo crea un contrato de prueba con los dos roles. Los dos aprobarán el mismo archivo de la versión 2.";
+  $("prepare").textContent = "Preparar el cambio de v1 a v2";
   $("hash").value = CANDIDATE;
   action("fund", async () => {
     status("Solicitando XLM de prueba a Friendbot…");
-    $("check-funds").hidden = false;
-    await hosted.fund();
-    funded = true;
-    status("Cuenta financiada. Crea las dos passkeys para continuar.");
+    try { await hosted.fund(); }
+    catch (error) {
+      if ($("fund-manual").hasAttribute("href")) {
+        for (const id of ["check-funds","fund-help","fund-manual"]) $(id).hidden = false;
+      }
+      throw error;
+    }
+    showFundingReady();
   });
   action("check-funds", async () => {
     await hosted.account();
-    funded = true;
-    status("Cuenta financiada. Crea las dos passkeys para continuar.");
+    showFundingReady();
   });
+}
+function showFundingReady() {
+  funded = true;
+  for (const id of ["check-funds","fund-help","fund-manual"]) $(id).hidden = true;
+  $("fund").textContent = "Fondos de prueba listos";
+  status("Fondos listos. Ahora crea las dos passkeys de prueba.");
 }
 function status(message, error = false) {
   $("status").textContent = message;
@@ -45,6 +61,9 @@ function status(message, error = false) {
 }
 function reset() {
   proposal = null;
+  if (!hosted) { upgraded=false; $("receipt").hidden=true; }
+  refusalChecked = false;
+  $("proposal-version").hidden = true;
   $("summary").hidden = true;
   $("statement").textContent = "";
   $("tx").replaceChildren();
@@ -55,13 +74,14 @@ function render() {
   $("prepare").disabled = busy || upgraded || !funded || !Object.values(wallets).every(wallet => wallet.address);
   for (const role of Object.keys(roles)) {
     $(role).disabled = busy || !funded || Boolean(wallets[role].address);
-    $("approve-" + role).disabled = busy || !proposal || proposal.signed.has(wallets[role].address);
+    $("approve-" + role).disabled = busy || upgraded || !proposal || proposal.signed.has(wallets[role].address) ||
+      Boolean(hosted && role === "reviewer" && !refusalChecked);
   }
   $("target").disabled = $("hash").disabled = busy;
   if (hosted) $("fund").disabled = $("check-funds").disabled = busy || funded;
-  $("count").textContent = count() + " de 2 aprobaciones.";
-  $("verify-incomplete").disabled = busy || count() !== 1;
-  $("submit").disabled = busy || count() !== 2;
+  $("count").textContent = (upgraded ? 2 : count()) + " de 2 aprobaciones.";
+  $("verify-incomplete").disabled = busy || upgraded || count() !== 1;
+  $("submit").disabled = busy || upgraded || count() !== 2;
 }
 function action(id, fn) {
   $(id).addEventListener("click", async () => {
@@ -130,7 +150,7 @@ for (const role of Object.keys(roles)) {
       if (other.address === connected.contractId || other.keyId === connected.keyIdBase64) throw new Error("La credencial ya está conectada al otro rol.");
       wallet.address = connected.contractId;
       wallet.keyId = connected.keyIdBase64;
-      $(role + "-state").textContent = wallet.address;
+      $(role + "-state").textContent = hosted ? "Rol listo. Todavía no ha aprobado." : wallet.address;
       $(role).textContent = "Billetera conectada";
       status("Billetera de " + roles[role] + " conectada.");
       return;
@@ -149,7 +169,7 @@ for (const role of Object.keys(roles)) {
     wallet.address = connected.contractId;
     wallet.keyId = connected.keyIdBase64;
     if (!hosted) sessionStorage.setItem(roleStorageKey,wallet.keyId);
-    $(role + "-state").textContent = wallet.address;
+    $(role + "-state").textContent = hosted ? "Rol listo. Todavía no ha aprobado." : wallet.address;
     $(role).textContent = "Billetera conectada";
     status("Billetera de " + roles[role] + " confirmada. Es una cuenta de prueba.");
   });
@@ -165,7 +185,9 @@ for (const role of Object.keys(roles)) {
     const signed = await wallet.kit.signAuthEntry(fresh,new PasskeySigner(wallet.keyId),{expiration:proposal.expiry});
     if (credentialAddress(signed) !== wallet.address) throw new Error("Se obtuvo otra billetera; no se anexó la firma.");
     proposal.signed.set(wallet.address,signed);
-    status("Aprobación de " + roles[role] + " capturada. Todavía no se ha actualizado el contrato.");
+    status("Aprobación de " + roles[role] + " registrada. Todavía no se ha actualizado el contrato.");
+    if (hosted && count() === 1) $("approval-help").textContent = "Ahora comprueba el bloqueo con una sola aprobación. Este paso no envía una transacción.";
+    if (hosted && count() === 2) $("approval-help").textContent = "Los dos roles aprobaron el mismo archivo. Ejecuta cuando quieras enviarlo a Testnet.";
   });
 }
 for (const id of ["target","hash"]) $(id).addEventListener("input",reset);
@@ -180,6 +202,8 @@ action("prepare",async () => {
   const account = await source();
   // Build every preliminary simulation from an unchanged account snapshot.
   const nonce = await read(target,"nonce",[],await rpc.getAccount(account.accountId()));
+  const currentVersion = hosted ? await read(target,"version",[],account) : null;
+  if (hosted && currentVersion !== 1) throw new Error("Esta prueba necesita un contrato que siga en la versión 1.");
   if (typeof nonce !== "bigint") throw new Error("El nonce de ReleaseProof no tiene el tipo esperado.");
   const statement = await read(target,"statement",upgradeParams(hash,nonce),await rpc.getAccount(account.accountId()));
   if (!(statement instanceof Uint8Array) || statement.length !== 32) throw new Error("El contrato no entregó el digest esperado.");
@@ -194,12 +218,17 @@ action("prepare",async () => {
   const seq = Number(simulation.latestLedger);
   if (!Number.isSafeInteger(seq) || seq < 1 || seq > 0xffffffff - 50)
     throw new Error("El RPC no devolvió una altura válida para la vigencia de la autorización.");
-  proposal = {target,hash,nonce,entries:auth,signed:new Map(),expiry:seq+50};
+  proposal = {target,hash,nonce,currentVersion,entries:auth,signed:new Map(),expiry:seq+50};
   $("target-display").textContent = target;
   $("hash-display").textContent = hash;
   $("nonce-display").textContent = String(nonce);
   $("statement").textContent = "Digest de la propuesta: " + Array.from(statement,x => x.toString(16).padStart(2,"0")).join("");
   $("summary").hidden = false;
+  if (hosted) {
+    $("proposal-version").textContent = "Contrato en v1 · Actualización propuesta: v2";
+    $("proposal-version").hidden = false;
+    $("approval-help").textContent = "Primero aprueba como mantenedor. Con una sola aprobación puedes comprobar el bloqueo.";
+  }
   status("Propuesta revisable. Las firmas tienen una vigencia corta; si expiran, prepara otra vez.");
 });
 async function simulateWithApprovals() {
@@ -212,16 +241,24 @@ action("verify-incomplete",async () => {
   if (count() !== 1) throw new Error("La prueba exige exactamente una firma.");
   const sim = await simulateWithApprovals();
   if (!Api.isSimulationError(sim)) throw new Error("La simulación no rechazó la autorización; no se enviará la actualización.");
-  const authRejected = /auth|authoriz/i.test(sim.error);
-  status(authRejected ? "Testnet rechazó por autorización la simulación con una aprobación." :
-    "Testnet no pudo simular la ejecución. El motivo devuelto no permite atribuirlo a la firma faltante.");
-  const {target,nonce} = proposal;
-  const current = await read(target,"nonce",[],await source());
-  $("tx").textContent = current === nonce ? "El nonce de la red sigue igual. Esta prueba es una simulación, no una transacción." : "La versión cambió por otra operación; vuelve a preparar la propuesta.";
+  if (!/\b(?:Auth|Authorization|Unauthorized)\b|require_auth|not authorized/i.test(sim.error)) {
+    throw new Error("Testnet no pudo completar la simulación. Esto no comprueba que falte una aprobación. Puedes volver a comprobar.");
+  }
+  const {target,nonce,currentVersion} = proposal;
+  const account = await source();
+  const current = await read(target,"nonce",[],account);
+  if (current !== nonce) throw new Error("El estado del contrato cambió. Prepara la propuesta de nuevo.");
+  const unchangedVersion = hosted ? await read(target,"version",[],account) : null;
+  if (hosted && unchangedVersion !== currentVersion) throw new Error("Cambió la versión del contrato. Prepara la propuesta de nuevo.");
+  refusalChecked = true;
+  status("Bloqueo comprobado: faltaba la segunda aprobación.");
+  $("tx").textContent = hosted ? "1 de 2 aprobaciones. Soroban rechazó la simulación. El contrato sigue en v1 y no se envió una transacción de actualización." :
+    "Soroban rechazó la simulación. El número de propuesta sigue igual y no se envió una transacción.";
+  if (hosted) $("approval-help").textContent = "Ahora aprueba la misma propuesta como revisor.";
 });
 action("submit",async () => {
   if (count() !== 2) throw new Error("La ejecución exige dos firmas.");
-  const {target,hash,nonce,signed,entries} = proposal;
+  const {target,hash,nonce,currentVersion,signed,entries} = proposal;
   checkAuthorizationScope(entries,target,hash,nonce,Object.values(wallets).map(x=>x.address));
   const result = await simulateWithApprovals();
   success(result,"Las dos aprobaciones no pasaron la validación de Testnet. No se envió ninguna transacción.");
@@ -229,22 +266,31 @@ action("submit",async () => {
   if (!/^[a-f0-9]{64}$/i.test(receipt.hash ?? "")) throw new Error("El relayer no devolvió una confirmación verificable.");
   const tx = await rpc.getTransaction(receipt.hash);
   if (tx.status !== Api.GetTransactionStatus.SUCCESS) throw new Error("El RPC no confirmó el éxito en Testnet.");
-  const wasNonce = nonce;
-  const isNonce = await read(target,"nonce",[],await source());
-  if (hosted) {
-    upgraded = true;
-    $("pending-link").hidden = true;
+  upgraded = true;
+  $("pending-link").hidden = true;
+  $("receipt-contract").textContent = target;
+  $("receipt-hash").textContent = hash;
+  $("receipt-link").href = "https://stellar.expert/explorer/testnet/tx/" + receipt.hash;
+  $("receipt-summary").textContent = "2 de 2 aprobaciones · Transacción confirmada. Verificando el estado del contrato…";
+  $("receipt").hidden = false;
+  $("receipt").focus();
+  try {
+    const account = await source();
+    const [isNonce,version,code] = await Promise.all([
+      read(target,"nonce",[],account),
+      read(target,"version",[],account),
+      rpc.getContractWasmByContractId(target),
+    ]);
+    const installed = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",code)),x=>x.toString(16).padStart(2,"0")).join("");
+    const verified = isNonce === nonce + 1n && installed === hash && (!hosted || version === 2);
+    if (!verified) throw new Error("El estado leído no coincide con la propuesta.");
+    $("receipt-summary").textContent = hosted ? `2 de 2 aprobaciones · v${currentVersion} → v${version} · Archivo aprobado e instalado: verificado.` :
+      "2 de 2 aprobaciones · Archivo aprobado e instalado: verificado.";
+    status("Actualización confirmada: Soroban instaló exactamente el archivo aprobado.");
+  } catch {
+    $("receipt-summary").textContent = "2 de 2 aprobaciones · Transacción confirmada. No se pudo verificar que el archivo siga instalado. Consulta el explorador.";
+    status("Se confirmó la transacción, pero falta verificar el estado del contrato.",true);
   }
-  reset();
-  const anchor = document.createElement("a");
-  anchor.href = "https://stellar.expert/explorer/testnet/tx/" + receipt.hash;
-  anchor.target = "_blank"; anchor.rel = "noopener noreferrer";
-  anchor.textContent = "Ver transacción confirmada en Testnet";
-  $("tx").append(anchor);
-  const installed = hosted ? Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",await rpc.getContractWasmByContractId(target))),x=>x.toString(16).padStart(2,"0")).join("") : hash;
-  status(isNonce === wasNonce + 1n && installed === hash
-    ? (hosted ? "Actualización confirmada: Soroban instaló exactamente el WASM aprobado." : "Testnet confirmó la transacción y avanzó el nonce.")
-    : "La transacción existe. El estado actual requiere revisión.");
 });
 if (import.meta.env.VITE_RELEASEPROOF_TESTNET_CONTRACT) $("target").value = import.meta.env.VITE_RELEASEPROOF_TESTNET_CONTRACT;
 if (import.meta.env.VITE_RELEASEPROOF_TARGET_WASM) $("hash").value = import.meta.env.VITE_RELEASEPROOF_TARGET_WASM;

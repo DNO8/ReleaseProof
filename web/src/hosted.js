@@ -3,6 +3,7 @@ import { Api, assembleTransaction } from "@stellar/stellar-sdk/rpc";
 import { Buffer } from "buffer";
 import { WALLET_WASM, TESTNET_RPC, checkAuthorizationScope } from "./scope.js";
 import evidence from "../evidence/testnet-public.json";
+import demo from "../evidence/vercel-testnet.json";
 import privateEvidence from "../../evidence/private-soroban-vm.json";
 
 export const BASE = evidence.baseHash;
@@ -11,9 +12,8 @@ const $ = id => document.getElementById(id);
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 export function showEvidence() {
-  $("evidence").hidden = false;
-  $("previous-receipt").href = evidence.explorer;
-  $("previous-contract").href = "https://stellar.expert/explorer/testnet/contract/" + evidence.id;
+  $("previous-receipt").href = "https://stellar.expert/explorer/testnet/tx/" + demo.twoApprovals.transaction;
+  $("previous-contract").href = "https://stellar.expert/explorer/testnet/contract/" + demo.twoApprovals.contract;
   $("build-digest").textContent = CANDIDATE;
   $("private-result").textContent = `Soroban local verificó una prueba ZK de ${privateEvidence.proof_bytes} bytes y actualizó el contrato de v1 a v2. Rechazó cambiar el WASM y reutilizar la prueba. Este recorrido todavía no está disponible en Testnet.`;
 }
@@ -27,7 +27,6 @@ export function createHosted(rpc) {
     const address = payer.publicKey();
     $("payer-address").textContent = address;
     $("fund-manual").href = "https://friendbot.stellar.org/?addr=" + address;
-    $("fund-manual").hidden = false;
     return address;
   }
   async function checkNetwork() {

@@ -4,40 +4,65 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>ReleaseProof • Aprobación de releases</title>
+<title>ReleaseProof · Despliega solo lo aprobado</title>
 </head>
 <body>
 <main>
-<header><p class="ki">RELEASEPROOF · STELLAR TESTNET</p><h1>Aprueba el código exacto.</h1><p>Dos billeteras con passkeys autorizan el mismo cambio. Soroban decide si se puede ejecutar.</p></header>
-<aside>Modo transparente de prueba: las autorizaciones y las billeteras son visibles en Testnet. Este flujo no ofrece anonimato.</aside>
-<section id="evidence" hidden>
-<h2>Prueba ya verificada</h2>
-<p>Con una aprobación, Soroban rechazó la simulación. Con dos, el mismo contrato pasó de v1 a v2. Los roles de esa ejecución usaron dos credenciales de prueba distintas.</p>
-<nav class="links"><a id="previous-receipt" target="_blank" rel="noopener noreferrer">Ver actualización en Stellar Expert ↗</a><a id="previous-contract" target="_blank" rel="noopener noreferrer">Ver contrato ↗</a></nav>
-<details><summary>Ver build y resultado de la prueba privada</summary>
-<p>Caatinga compiló el WASM que se instaló. SHA-256: <code id="build-digest"></code>.</p><p id="private-result"></p></details>
+<header>
+<p class="ki">RELEASEPROOF · STELLAR TESTNET</p>
+<h1>Que se despliegue solo lo que se aprobó.</h1>
+<p class="lead">Tu equipo revisó la versión 2 en GitHub. ¿Cómo compruebas que se instaló esa misma versión? ReleaseProof vincula dos aprobaciones al archivo compilado exacto. Sin ambas, Soroban no actualiza el contrato.</p>
+<nav id="hero-actions" class="links" aria-label="Recorridos de la demo" hidden><a id="show-proof" class="cta" href="#evidence">Ver prueba sin configurar</a><a class="cta secondary" href="#hosted-fund">Probar con mis passkeys</a></nav>
+</header>
+<section id="evidence" tabindex="-1" hidden>
+<p class="ki">RESULTADO DE UNA PRUEBA ANTERIOR</p>
+<h2>Una aprobación no basta</h2>
+<ol class="proof-steps">
+<li><strong>Propuesta:</strong> actualizar el mismo contrato de v1 a v2.</li>
+<li><strong>1 de 2:</strong> Soroban rechazó la simulación. El contrato siguió en v1 y no se envió una transacción.</li>
+<li><strong>2 de 2:</strong> Testnet confirmó la actualización y se verificó que el archivo instalado coincide con el aprobado.</li>
+</ol>
+<nav class="links" aria-label="Comprobantes de la prueba anterior"><a id="previous-receipt" target="_blank" rel="noopener noreferrer">Ver transacción de esta prueba ↗</a><a id="previous-contract" target="_blank" rel="noopener noreferrer">Ver contrato ↗</a></nav>
+<details><summary>Huella del archivo y prueba ZK local</summary>
+<p>Caatinga compiló el archivo instalado. SHA-256: <code id="build-digest"></code>.</p><p id="private-result"></p></details>
 </section>
-<section id="hosted-fund" hidden>
-<h2>Inicia tu propia prueba</h2>
-<p>Se crea una cuenta temporal para pagar las comisiones con XLM de prueba. Su clave no sale del navegador y se pierde al recargar. No necesitas conectar una wallet personal.</p>
-<div class="row"><button id="fund">Iniciar con XLM de prueba</button><button id="check-funds" class="secondary" hidden>Comprobar saldo</button></div>
-<small id="payer-address"></small><a id="fund-manual" target="_blank" rel="noopener noreferrer" hidden>Abrir faucet oficial ↗</a>
+<section id="hosted-fund" tabindex="-1" hidden>
+<p class="ki">PRUEBA INTERACTIVA</p>
+<h2>Actualiza un contrato de v1 a v2</h2>
+<p>No necesitas una billetera personal ni fondos reales. La demo prepara una cuenta temporal con XLM de prueba para pagar las comisiones. Mantén esta pestaña abierta: la cuenta no se recupera al recargar.</p>
+<div class="row"><button id="fund">Iniciar prueba</button><button id="check-funds" class="secondary" hidden>Comprobar saldo de prueba</button></div>
+<p id="fund-help" hidden>Si los fondos no llegan, abre el faucet oficial y luego comprueba el saldo.</p>
+<small id="payer-address" hidden></small><a id="fund-manual" target="_blank" rel="noopener noreferrer" hidden>Abrir faucet oficial ↗</a>
 </section>
-<section><h2>1. Conecta dos billeteras</h2><p>Usa credenciales distintas para el mantenedor y el revisor. <span id="roles-help">Comprueba que las direcciones estén configuradas en el contrato que usarás.</span></p><div class="row">
-<div><h3>Mantenedor</h3><button id="maintainer">Crear billetera con passkey</button><small id="maintainer-state">No conectada</small></div>
-<div><h3>Revisor</h3><button id="reviewer">Crear billetera con passkey</button><small id="reviewer-state">No conectada</small></div>
+<section id="role-step"><h2>1. Prepara los dos roles</h2><p id="roles-help">Usa dos credenciales distintas. Crear una passkey prepara el rol; todavía no aprueba la actualización.</p><div class="row">
+<div><h3>Mantenedor</h3><button id="maintainer">Crear passkey del mantenedor</button><small id="maintainer-state">Sin preparar</small></div>
+<div><h3>Revisor</h3><button id="reviewer">Crear passkey del revisor</button><small id="reviewer-state">Sin preparar</small></div>
 </div></section>
-<section><h2>2. Prepara la actualización</h2>
+<section><h2>2. Revisa la propuesta</h2>
+<p id="proposal-help">Cada rol aprobará el mismo contrato y el mismo archivo compilado.</p>
 <div id="technical-inputs"><label for="target">Contrato ReleaseProof</label><input id="target" autocomplete="off" spellcheck="false" placeholder="C…">
 <label for="hash">SHA-256 del nuevo WASM (64 caracteres hex)</label><input id="hash" autocomplete="off" spellcheck="false"></div>
-<button id="prepare">Revisar actualización</button><p id="statement"></p><dl id="summary" hidden>
-<dt>Contrato</dt><dd id="target-display"></dd><dt>SHA-256 objetivo</dt><dd id="hash-display"></dd><dt>Versión de aprobación</dt><dd id="nonce-display"></dd></dl>
+<button id="prepare">Preparar actualización</button>
+<p id="proposal-version" hidden></p>
+<details id="summary" hidden><summary>Ver contrato y huella del archivo</summary><dl>
+<dt>Contrato</dt><dd id="target-display"></dd><dt>SHA-256 del archivo aprobado</dt><dd id="hash-display"></dd><dt>Número de propuesta (nonce)</dt><dd id="nonce-display"></dd></dl>
+<p id="statement"></p></details>
 </section>
-<section><h2>3. Firma y comprueba</h2><div class="row">
+<section><h2>3. Aprueba y comprueba</h2>
+<p id="approval-help">Aprueba con el primer rol y comprueba qué pasa sin la segunda aprobación. Luego aprueba con el revisor y ejecuta el cambio.</p>
+<div class="row">
 <button id="approve-maintainer" disabled>Aprobar como mantenedor</button><button id="approve-reviewer" disabled>Aprobar como revisor</button></div>
-<p id="count">0 de 2 aprobaciones.</p>
-<div class="row"><button id="verify-incomplete" disabled>Probar una sola aprobación</button><button id="submit" disabled>Ejecutar con dos aprobaciones</button></div>
-<p id="tx"></p><a id="pending-link" target="_blank" rel="noopener noreferrer" hidden>Consultar última transacción enviada ↗</a></section>
+<p id="count" aria-live="polite">0 de 2 aprobaciones.</p>
+<div class="row"><button id="verify-incomplete" disabled>Comprobar bloqueo con una aprobación</button><button id="submit" disabled>Ejecutar con dos aprobaciones</button></div>
+<p id="tx" aria-live="polite"></p><a id="pending-link" target="_blank" rel="noopener noreferrer" hidden>Consultar última transacción enviada ↗</a></section>
+<section id="receipt" tabindex="-1" hidden>
+<p class="ki">COMPROBANTE · STELLAR TESTNET</p>
+<h2 id="receipt-title">Actualización confirmada</h2>
+<p id="receipt-summary"></p>
+<a id="receipt-link" target="_blank" rel="noopener noreferrer">Ver esta transacción en Stellar Expert ↗</a>
+<details><summary>Ver los datos de la actualización</summary><dl><dt>Contrato</dt><dd id="receipt-contract"></dd><dt>Huella del archivo aprobado</dt><dd id="receipt-hash"></dd></dl></details>
+</section>
+<aside>En esta demo de Testnet las billeteras y sus autorizaciones son públicas. La prueba con identidades ocultas (ZK) se verificó en un entorno local; no se ejecuta aquí.</aside>
 <div class="statusbar"><p id="status" role="status" aria-live="polite"></p></div>
 </main>
 <script type="module" src="/src/main.js"></script>
