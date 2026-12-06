@@ -42,3 +42,5 @@ Do not mark an item passed on the basis of scaffolding, a simulated signer, or a
 - `tools-caatinga/`: version-pinned build, checksums, and read-only live verification. See its README for exact prerequisites and for the explicitly gated deployment flow.
 - `web/`: Passkey Kit Testnet UI and local relayer. Keep private key material in an untracked local secret, never in a `VITE_` variable. See its README for the transparent baseline.
 - `zk/`: experimental circuits and verifier. Check their verification status and compatibility before deploying a gate. A proof from a different circuit/key is not interchangeable.
+
+`./reproduce-private-qa.sh` uses the Caatinga-built gate WASMs in an isolated Soroban VM. Without fixture inputs it only prints a challenge for the exact candidate. With both `RP_PRIVATE_FIXTURE` and `RP_VERIFIER_WASM` pointing to the proof JSON and verifier WASM, it verifies that actual proof against the matching candidate, checks private mode has no public bypass, rejects changed bytes and stale nonce, and requires a successful in-place upgrade. This fixture is never a live deployment.
