@@ -13,8 +13,12 @@
 <select id="language"><option value="en">English</option><option value="es" lang="es">Español</option></select></div>
 <p class="ki">RELEASEPROOF · STELLAR TESTNET</p>
 <h1 data-es="Que se despliegue solo lo que se aprobó.">Deploy only what was approved.</h1>
-<p class="lead" data-es="Tu equipo revisó la versión 2 en GitHub. ¿Cómo compruebas que se instaló esa misma versión? ReleaseProof vincula dos aprobaciones al archivo compilado exacto. Sin ambas, Soroban no actualiza el contrato.">Your team reviewed version 2 on GitHub. How do you know that&#x27;s what actually went live? ReleaseProof binds two approvals to the exact compiled file. Without both, Soroban won&#x27;t upgrade the contract.</p>
-<nav id="hero-actions" class="links" aria-label="Demo options" data-aria-es="Recorridos de la demo" hidden><a id="show-proof" class="cta" href="#evidence" data-es="Ver prueba sin configurar">See a verified run</a><a class="cta secondary" href="#hosted-fund" data-es="Probar con mis passkeys">Try with my own passkeys</a></nav>
+<p class="lead" data-es="Tu equipo mantiene un contrato de pagos que varias apps ya usan en Stellar. La v2 agrega un comprobante por desembolso. Necesitan actualizar el contrato sin cambiar su dirección y sin que una sola persona pueda publicar el cambio.">Your team maintains a Stellar payments contract that several apps already use. Version 2 adds a receipt for each payout. The team needs to upgrade without changing the contract address or letting one person ship the change alone.</p>
+<div class="case-note">
+<p data-es="ReleaseProof exige que el mantenedor y el revisor aprueben el mismo archivo antes de actualizar. Después comprueba que ese archivo quedó instalado.">ReleaseProof requires the maintainer and reviewer to approve the same file before the upgrade. It then checks that this exact file was installed.</p>
+<small data-es="Caso ilustrativo: el contrato de prueba no procesa pagos ni emite comprobantes de desembolso. La actualización sí ocurre en Stellar Testnet.">Illustrative scenario: the demo contract does not handle payouts or issue payout receipts. The upgrade itself is real and runs on Stellar Testnet.</small>
+</div>
+<nav id="hero-actions" class="links" aria-label="Demo options" data-aria-es="Recorridos de la demo" hidden><a id="show-proof" class="cta" href="#evidence" data-es="Ver prueba sin configurar">See a verified run</a><a class="cta secondary" href="#hosted-fund" data-es="Probar ambos roles con passkeys">Try both roles with passkeys</a></nav>
 </header>
 <section id="evidence" tabindex="-1" hidden>
 <p class="ki" data-es="RESULTADO DE UNA PRUEBA ANTERIOR">RESULT FROM A PREVIOUS RUN</p>
@@ -30,15 +34,15 @@
 </section>
 <section id="hosted-fund" tabindex="-1" hidden>
 <p class="ki" data-es="PRUEBA INTERACTIVA">INTERACTIVE DEMO</p>
-<h2 data-es="Actualiza un contrato de v1 a v2">Upgrade a contract from v1 to v2</h2>
+<h2 data-es="Prueba la actualización de v1 a v2 en ambos roles">Try the v1 → v2 release as both roles</h2>
 <p data-es="No necesitas una billetera personal ni fondos reales. La demo prepara una cuenta temporal con XLM de prueba para pagar las comisiones. Mantén esta pestaña abierta: la cuenta no se recupera al recargar.">No personal wallet or real funds needed. The demo creates a temporary account with test XLM to cover fees. Keep this tab open: refreshing discards the temporary account.</p>
 <div class="row"><button id="fund" data-es="Iniciar prueba">Start demo</button><button id="check-funds" class="secondary" hidden data-es="Comprobar saldo de prueba">Check test balance</button></div>
 <p id="fund-help" hidden data-es="Si los fondos no llegan, abre el faucet oficial y luego comprueba el saldo.">If the funds don&#x27;t arrive, open the official faucet, then check the test balance.</p>
 <small id="payer-address" hidden></small><a id="fund-manual" target="_blank" rel="noopener noreferrer" hidden data-es="Abrir faucet oficial ↗">Open official faucet ↗</a>
 </section>
 <section id="role-step"><h2 data-es="1. Prepara los dos roles">1. Set up both roles</h2><p id="roles-help" data-es="Usa dos credenciales distintas. Crear una passkey prepara el rol; todavía no aprueba la actualización.">Use two separate passkeys. Creating a passkey sets up the role; it does not approve the upgrade.</p><div class="row">
-<div><h3 data-es="Mantenedor">Maintainer</h3><button id="maintainer" data-es="Crear passkey del mantenedor">Create maintainer passkey</button><small id="maintainer-state" data-es="Sin preparar">Not set up</small></div>
-<div><h3 data-es="Revisor">Reviewer</h3><button id="reviewer" data-es="Crear passkey del revisor">Create reviewer passkey</button><small id="reviewer-state" data-es="Sin preparar">Not set up</small></div>
+<div><h3 data-es="Mantenedor">Maintainer</h3><p class="role-note" data-es="Prepara la actualización y da la primera aprobación.">Prepares the upgrade and gives the first approval.</p><button id="maintainer" data-es="Crear passkey del mantenedor">Create maintainer passkey</button><small id="maintainer-state" data-es="Sin preparar">Not set up</small></div>
+<div><h3 data-es="Revisor">Reviewer</h3><p class="role-note" data-es="Revisa la misma versión y decide si da la segunda aprobación.">Reviews the same release and decides whether to give the second approval.</p><button id="reviewer" data-es="Crear passkey del revisor">Create reviewer passkey</button><small id="reviewer-state" data-es="Sin preparar">Not set up</small></div>
 </div></section>
 <section><h2 data-es="2. Revisa la propuesta">2. Review the proposal</h2>
 <p id="proposal-help" data-es="Cada rol aprobará el mismo contrato y el mismo archivo compilado.">Both roles approve the same contract and the same compiled file.</p>
@@ -62,7 +66,7 @@
 <h2 id="receipt-title" data-es="Actualización confirmada">Upgrade confirmed</h2>
 <p id="receipt-summary"></p>
 <a id="receipt-link" target="_blank" rel="noopener noreferrer" data-es="Ver esta transacción en Stellar Expert ↗">View this transaction on Stellar Expert ↗</a>
-<details><summary data-es="Ver los datos de la actualización">View upgrade details</summary><dl><dt data-es="Contrato">Contract</dt><dd id="receipt-contract"></dd><dt data-es="Huella del archivo aprobado">Approved file fingerprint</dt><dd id="receipt-hash"></dd></dl></details>
+<details><summary data-es="Ver los datos de la actualización">View upgrade details</summary><dl><dt data-es="Dirección del contrato (no cambió)">Contract address (unchanged)</dt><dd id="receipt-contract"></dd><dt data-es="Huella del archivo aprobado">Approved file fingerprint</dt><dd id="receipt-hash"></dd></dl></details>
 </section>
 <aside data-es="En esta demo de Testnet las billeteras y sus autorizaciones son públicas. La prueba con identidades ocultas (ZK) se verificó en un entorno local; no se ejecuta aquí.">Wallets and their approvals are public in this Testnet demo. The private approval flow using zero-knowledge proofs was verified locally and does not run here.</aside>
 <div class="statusbar"><p id="status" role="status" aria-live="polite"></p></div>
