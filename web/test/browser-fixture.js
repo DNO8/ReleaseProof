@@ -3,7 +3,7 @@ import { Networks } from "@stellar/stellar-sdk";
 import { TESTNET_RPC, WALLET_WASM } from "../src/scope.js";
 import { signPrivateApproval } from "../src/private-approval.js";
 
-export async function testPasskeysInBrowser({includeSyntheticTranscript=false}={}) {
+export async function testPasskeysInBrowser({includeSyntheticTranscript=false,challengeHex}={}) {
   const kit = new PasskeyKit({
     rpcUrl: TESTNET_RPC, networkPassphrase: Networks.TESTNET, walletWasmHash: WALLET_WASM,
     rpId: location.hostname, allowedOrigins: [location.origin], requireUserVerification: true,
@@ -12,7 +12,10 @@ export async function testPasskeysInBrowser({includeSyntheticTranscript=false}={
   const synthetic = [];
   const hex = x=>Array.from(x,b=>b.toString(16).padStart(2,"0")).join("");
   const approvals = [];
-  const challenge = crypto.getRandomValues(new Uint8Array(32));
+  if (challengeHex !== undefined && !/^[0-9a-f]{64}$/i.test(challengeHex)) throw Error("Invalid synthetic challenge");
+  const challenge = challengeHex === undefined
+    ? crypto.getRandomValues(new Uint8Array(32))
+    : Uint8Array.from(challengeHex.match(/../g),x=>parseInt(x,16));
   for (const role of ["maintainer","reviewer"]) {
     const k = await kit.createKey("ReleaseProof virtual-browser QA", role, {
       authenticatorSelection:{residentKey:"required",userVerification:"required"},

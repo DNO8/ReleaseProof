@@ -42,7 +42,7 @@ function render() {
 function action(id, fn) {
   $(id).addEventListener("click", async () => {
     if (busy) return;
-    busy = true; render();
+    busy = true; status("Procesando…"); render();
     try { await fn(); } catch(error) { status(error instanceof Error ? error.message : "No se pudo completar.", true); }
     finally { busy = false; render(); }
   });
@@ -154,7 +154,13 @@ action("prepare",async () => {
   const {auth} = success(simulation,"La simulación preliminar no confirmó la propuesta.");
   const expected = Object.values(wallets).map(x => x.address);
   checkAuthorizationScope(auth,target,hash,nonce,expected);
-  proposal = {target,hash,nonce,entries:auth,signed:new Map(),expiry:(await rpc.getLatestLedger()).sequence + 50};
+  // The successful RPC simulation already carries the ledger sequence. Use it
+  // directly; parsing unrelated full ledger-header XDR from a new protocol is
+  // not needed to set Soroban authorization expiry.
+  const seq = Number(simulation.latestLedger);
+  if (!Number.isSafeInteger(seq) || seq < 1 || seq > 0xffffffff - 50)
+    throw new Error("El RPC no devolvió una altura válida para la vigencia de la autorización.");
+  proposal = {target,hash,nonce,entries:auth,signed:new Map(),expiry:seq+50};
   $("target-display").textContent = target;
   $("hash-display").textContent = hash;
   $("nonce-display").textContent = String(nonce);
@@ -163,9 +169,8 @@ action("prepare",async () => {
   status("Propuesta revisable. Las firmas tienen una vigencia corta; si expiran, prepara otra vez.");
 });
 async function simulateWithApprovals() {
-  const {target,hash,nonce,signed,expiry} = proposal;
+  const {target,hash,nonce,signed} = proposal;
   const account = await source();
-  if ((await rpc.getLatestLedger()).sequence >= expiry) throw new Error("Las autorizaciones expiraron. Prepara y firma otra vez.");
   const tx = withAuth(makeTx(account,target,hash,nonce),[...signed.values()]);
   return rpc.simulateTransaction(tx,undefined,"enforce",true);
 }

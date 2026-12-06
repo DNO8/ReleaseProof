@@ -25,3 +25,12 @@ Use one stable origin (e.g. http://localhost:5173; do not switch hostnames mid-r
 ## Privacy boundary
 
 The transparent on-chain approval mode exposes smart-wallet identities and its authorizations. Do not represent it as private. `src/private-approval.js` is a separate in-memory bridge for a trusted local prover: it requests a specific enrolled passkey, forces user verification, then returns the candidate WebAuthn transcript **only to its local caller**. It never submits assertions or credentials to Stellar. The caller must supply a public 32-byte domain-separated challenge tied to the private protocol, and verify the transcript/challenge/origin/RP/key/role binding in its proof or authenticated admission step. The bridge does not establish those facts on its own; this UI does not claim an end-to-end private upgrade.
+
+## Verified public Testnet run
+
+The private QA runner used Chromium and its virtual authenticator, **not** two independently observed humans or physical devices. At a mobile-size viewport, the browser enrolled and confirmed two separate smart-wallet contracts using Passkey Kit, reconnected both using fresh assertions, and prepared the exact same upgrade for both:
+
+- One approval: Testnet's enforce-mode simulation reported an authorization denial. The direct live read remained version 1 and nonce 0. The denial was a simulation; it was not a transaction.
+- Two approvals: [the signed upgrade transaction](https://stellar.expert/explorer/testnet/tx/1870a4749d277a4eb9950c593e4c9e025c80d75ae16f3e6c4d9215d03f13f235) was broadcast and confirmed. A separate live read confirmed the contract remained at the same address and changed to version 2, nonce 1, and the exact Caatinga candidate digest. See [sanitized evidence](evidence/testnet-public.json).
+
+The expiry is derived from the successful RPC simulation's ledger sequence rather than decoding full ledger-header XDR. This also avoids a newer protocol extension not understood by this pinned SDK. No ZK assertion or proof was used in this **public** Testnet transaction.

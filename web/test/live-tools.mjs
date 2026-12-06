@@ -15,7 +15,7 @@ export async function deployLivePublicTestnet({ secret, basePath, candidatePath,
     const acc=await rpc.getAccount(payer.publicKey());
     const tx = new TransactionBuilder(acc,{networkPassphrase:Networks.TESTNET,fee:"100"})
       .addOperation(op).setTimeout(90).build();
-    const sim = await rpc.simulateTransaction(tx,undefined,"enforce",true);
+    const sim = await rpc.simulateTransaction(tx,undefined,"record",true);
     if (!Api.isSimulationSuccess(sim) || Api.isSimulationRestore(sim) || !sim.result)
       throw Error("Testnet setup simulation failed: " + (sim.error ?? "unavailable"));
     const prepared = assembleTransaction(tx,sim).build();

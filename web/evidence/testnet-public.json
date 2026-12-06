@@ -1,0 +1,25 @@
+{
+  "id": "CATDWLIWHZZ5XA57CJZLMIRJ6JQ4PSNBFTL7TLKOZR2IWTTBAYK2WZM3",
+  "baseHash": "4325ed5f04c533f220ef55493e8ccd76e7c1a1e7c8e497814041430428a2a3e8",
+  "candidateHash": "c843d205aea2353a7d7add77888d34717b09bd51062cf87e1b2d3448c1acb56a",
+  "setupTx": "837862482f78fb433553c03c7d4ffaa0cfbfa481c57c43866d5347328e64b7e3",
+  "before": {
+    "nonce": "0",
+    "version": 1,
+    "wasmHash": "4325ed5f04c533f220ef55493e8ccd76e7c1a1e7c8e497814041430428a2a3e8"
+  },
+  "approverWalletCount": 2,
+  "authenticator": "Chromium virtual WebAuthn authenticator; distinct credential IDs and wallet addresses, not two real humans",
+  "negativeMode": "Testnet RPC enforce simulation, not broadcast",
+  "negative": {
+    "nonce": "0",
+    "version": 1,
+    "wasmHash": "4325ed5f04c533f220ef55493e8ccd76e7c1a1e7c8e497814041430428a2a3e8"
+  },
+  "explorer": "https://stellar.expert/explorer/testnet/tx/1870a4749d277a4eb9950c593e4c9e025c80d75ae16f3e6c4d9215d03f13f235",
+  "after": {
+    "nonce": "1",
+    "version": 2,
+    "wasmHash": "c843d205aea2353a7d7add77888d34717b09bd51062cf87e1b2d3448c1acb56a"
+  }
+}

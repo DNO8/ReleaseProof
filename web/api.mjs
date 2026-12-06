@@ -40,7 +40,9 @@ async function send(payer, op) {
   if (!Api.isSimulationSuccess(sim) || Api.isSimulationRestore(sim) || !sim.result) throw new Error("El RPC rechazó la simulación; no se envió la transacción.");
   const assembled = assembleTransaction(tx,sim).build();
   // Validate the budget of the disposable relayer and never queue multiple writes.
-  if (BigInt(assembled.fee) > 5_000_000n) throw new Error("La comisión supera el límite de la demo de Testnet.");
+  const creating = op.body().invokeHostFunctionOp().hostFunction().switch().name === "hostFunctionTypeCreateContractV2";
+  if (BigInt(assembled.fee) > (creating ? 50_000_000n : 5_000_000n))
+    throw new Error("La comisión supera el límite de la demo de Testnet: " + assembled.fee + " stroops.");
   assembled.sign(payer);
   const hash = assembled.hash().toString("hex");
   try {
