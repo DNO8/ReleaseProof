@@ -25,57 +25,66 @@
 <p class="ki hero-tag" data-es="HERRAMIENTAS PARA STELLAR">BUILT FOR STELLAR DEVELOPERS</p>
 <h1 data-es="Que se despliegue solo lo que se aprobó.">Deploy only what was approved.</h1>
 <p class="lead" data-es="Dos personas aprueban el mismo archivo WASM. Soroban bloquea el cambio si falta una firma.">Two people approve the same WASM. Soroban blocks the upgrade if a signature is missing.</p>
-<nav id="hero-actions" class="links" aria-label="Demo options" data-aria-es="Recorridos de la demo" hidden><a id="show-proof" class="cta" href="#evidence" data-es="Ver prueba sin configurar">See a verified run</a><a class="cta secondary" href="#hosted-fund" data-es="Probar ambos roles con passkeys">Try both roles with passkeys</a></nav>
+<nav id="hero-actions" class="links" aria-label="Demo options" data-aria-es="Recorridos de la demo" hidden><a id="show-proof" class="cta" href="#evidence" data-es="Ver prueba real · sin configurar">See real proof · no setup</a><a class="cta secondary" href="#hosted-fund" data-es="Probar ambos roles con passkeys">Try both roles with passkeys</a></nav>
 </div>
 <div id="release-workspace" class="release-workspace" hidden aria-labelledby="workspace-title">
 <div class="workspace-bar">
 <span class="window-indicators" aria-hidden="true"><i></i><i></i><i></i></span>
 <span id="workspace-title">releaseproof / stellar-testnet</span>
-<span class="workspace-live" data-es="REGISTRO ANTERIOR">RECORDED RUN</span>
+<span class="workspace-live" data-es="CASO ILUSTRADO">ILLUSTRATED WORKFLOW</span>
 </div>
 <div class="workspace-body">
 <nav class="workspace-stages" aria-label="Release stages" data-aria-es="Etapas de la actualización">
-<button type="button" data-release-stage="proposal" aria-pressed="true"><span aria-hidden="true">01</span><span data-es="Propuesta">Proposal</span></button>
-<button type="button" data-release-stage="blocked" aria-pressed="false"><span aria-hidden="true">02</span><span data-es="Bloqueo">Blocked</span></button>
-<button type="button" data-release-stage="verified" aria-pressed="false"><span aria-hidden="true">03</span><span data-es="Verificación">Verified</span></button>
+<button type="button" data-release-stage="proposal" aria-pressed="true"><span aria-hidden="true">01</span><span data-es="Preparar">Prepare</span></button>
+<button type="button" data-release-stage="blocked" aria-pressed="false"><span aria-hidden="true">02</span><span data-es="En revisión">Await review</span></button>
+<button type="button" data-release-stage="verified" aria-pressed="false"><span aria-hidden="true">03</span><span data-es="Actualizado">Updated</span></button>
 </nav>
 <div class="workspace-output" id="workspace-output" aria-live="polite">
 <div class="workspace-breadcrumb"><span aria-hidden="true">~/</span>payments/release-v2</div>
 <div data-release-panel="proposal">
-<div class="terminal-log"><code><span class="terminal-prompt" aria-hidden="true">$</span>releaseproof propose --wasm v2.wasm</code><span class="terminal-result" data-es="El contrato está ejecutando v1.">Contract is running v1.</span></div>
-<h2 data-es="Cambio listo para revisar">Release ready for review</h2>
-<p data-es="El equipo propone instalar la v2. El contrato todavía ejecuta la v1.">The team proposes v2. The contract is still running v1.</p>
+<div class="terminal-log"><code><span class="terminal-prompt" aria-hidden="true">$</span>stellar contract build</code><span class="terminal-result" data-es="v2 compilada · v1 sigue activa">v2 built · v1 still active</span></div>
+<h2 data-es="El mantenedor prepara la v2">Maintainer prepares v2</h2>
+<p data-es="Despliega la v1 con la regla de dos firmas. Compila y sube el WASM de la v2 para revisión, sin instalarlo aún.">The maintainer deploys v1 with the two-signature rule, then builds and uploads the v2 WASM without installing it.</p>
+<ol class="workspace-handoff">
+<li><strong data-es="Mantenedor">Maintainer</strong><span class="state-chip neutral" data-es="Candidato listo">Candidate ready</span></li>
+<li><strong data-es="Revisor">Reviewer</strong><span class="state-chip neutral" data-es="Sin firmar">Not signed</span></li>
+</ol>
 <dl class="workspace-readout">
-<dt data-es="Versiones">Versions</dt><dd>v1 <span aria-hidden="true">→</span> v2</dd>
-<dt data-es="Archivo de la v2">v2 file</dt><dd><code id="preview-digest">SHA-256</code></dd>
-<dt data-es="Aprobaciones">Approvals</dt><dd><span class="state-chip neutral" data-es="0 de 2 · pendiente">0 of 2 · pending</span></dd>
+<dt data-es="Contrato activo">Live contract</dt><dd>v1</dd>
+<dt data-es="Hash candidato">Candidate hash</dt><dd><code id="preview-digest">SHA-256</code></dd>
 </dl>
 </div>
 <div data-release-panel="blocked" hidden>
-<div class="terminal-log"><code><span class="terminal-prompt" aria-hidden="true">$</span>releaseproof simulate --approvals 1</code><span class="terminal-result" data-es="Simulación rechazada. No se envió nada.">Simulation rejected. Nothing was sent.</span></div>
-<h2 data-es="Soroban bloqueó el cambio">Soroban blocked the upgrade</h2>
-<p data-es="Firmó el mantenedor. Falta la aprobación del revisor sobre ese mismo archivo.">The maintainer approved. The reviewer has not approved that same file yet.</p>
+<div class="terminal-log"><code data-es="Simular actualización con 1 de 2 firmas">Simulate upgrade with 1 of 2 signatures</code><span class="terminal-result" data-es="Bloqueado · no se envió la actualización">Blocked · upgrade not submitted</span></div>
+<h2 data-es="El mantenedor espera al revisor">Maintainer waits for the reviewer</h2>
+<p data-es="El mantenedor ya firmó. El revisor recibe la propuesta y comprueba la red, el contrato y el hash exacto. Hasta que firme, la v1 sigue activa.">The maintainer has signed. The reviewer gets the proposal and checks the network, contract and exact hash. Until they sign, v1 stays live.</p>
+<ol class="workspace-handoff">
+<li><strong data-es="Mantenedor">Maintainer</strong><span class="state-chip ok" data-es="Firmó">Signed</span></li>
+<li><strong data-es="Revisor">Reviewer</strong><span class="state-chip hold" data-es="Firma pendiente">Signature pending</span></li>
+</ol>
 <dl class="workspace-readout">
-<dt data-es="Versión activa">Active version</dt><dd>v1</dd>
-<dt data-es="Resultado">Outcome</dt><dd data-es="Simulación rechazada · sin transacción">Simulation rejected · no transaction</dd>
-<dt data-es="Aprobaciones">Approvals</dt><dd><span class="state-chip hold" data-es="1 de 2 · bloqueado">1 of 2 · blocked</span></dd>
+<dt data-es="Contrato activo">Live contract</dt><dd>v1</dd>
+<dt data-es="Aprobaciones">Approvals</dt><dd data-es="1 de 2">1 of 2</dd>
 </dl>
 </div>
 <div data-release-panel="verified" hidden>
-<div class="terminal-log"><code><span class="terminal-prompt" aria-hidden="true">$</span>releaseproof verify --version v2</code><span class="terminal-result" data-es="El WASM instalado coincide con el hash aprobado.">Installed WASM matches the approved hash.</span></div>
-<h2 data-es="La v2 aprobada quedó instalada">The approved v2 is live</h2>
-<p data-es="Testnet confirmó el cambio. La dirección no cambió y coincide la huella del archivo instalado.">Testnet confirmed the upgrade. The address stayed the same and the installed file matched the approved fingerprint.</p>
+<div class="terminal-log"><code data-es="Verificar el WASM instalado en Stellar">Verify the installed WASM on Stellar</code><span class="terminal-result" data-es="El WASM instalado coincide con el hash aprobado.">Installed WASM matches the approved hash.</span></div>
+<h2 data-es="El revisor firma y Soroban instala la v2">Reviewer signs and Soroban installs v2</h2>
+<p data-es="El revisor firma con su propia passkey. Con ambas firmas se envía la actualización. Testnet confirma la v2 en la misma dirección.">The reviewer signs with their own passkey. With both approvals, the upgrade is submitted. Testnet confirms v2 at the same address.</p>
+<ol class="workspace-handoff">
+<li><strong data-es="Mantenedor">Maintainer</strong><span class="state-chip ok" data-es="Firmó">Signed</span></li>
+<li><strong data-es="Revisor">Reviewer</strong><span class="state-chip ok" data-es="Firmó con passkey">Signed with passkey</span></li>
+</ol>
 <dl class="workspace-readout">
-<dt data-es="Versión activa">Active version</dt><dd>v2</dd>
-<dt data-es="Contrato">Contract</dt><dd><code id="preview-contract"></code></dd>
-<dt data-es="Aprobaciones">Approvals</dt><dd><span class="state-chip ok" data-es="2 de 2 · verificado">2 of 2 · verified</span></dd>
+<dt data-es="Versión registrada">Recorded version</dt><dd><span class="version-change">v1 <span aria-hidden="true">→</span> <strong>v2</strong></span></dd>
+<dt data-es="Misma dirección">Same address</dt><dd><code id="preview-contract"></code></dd>
 </dl>
 </div>
 </div>
 </div>
 <div class="workspace-footer">
 <a id="workspace-tx" target="_blank" rel="noopener noreferrer" data-es="Transacción ↗" hidden>Transaction ↗</a>
-<p class="terminal-caption" data-es="Terminal ilustrativa basada en una prueba real de Testnet. No ejecuta comandos ni firma.">Illustrative terminal based on a real Testnet run. No commands or signatures.</p>
+<p class="terminal-caption" data-es="Los roles son ilustrativos. El recibo es de una prueba real en Testnet.">Roles are illustrated. The receipt is from a real Testnet run.</p>
 </div>
 </div>
 </header>
@@ -87,15 +96,17 @@
 <div class="demo-content">
 <section id="evidence" tabindex="-1" hidden>
 <p class="ki" data-es="RESULTADO DE UNA PRUEBA ANTERIOR">RESULT FROM A PREVIOUS RUN</p>
-<h2 data-es="Una aprobación no basta">One approval isn&#x27;t enough</h2>
+<h2 data-es="Compruébalo sin firmar">Verify it without signing</h2>
 <ol class="proof-steps">
 <li><strong data-es="Propuesta:">Proposal:</strong> <span data-es="actualizar el mismo contrato de v1 a v2.">upgrade the same contract from v1 to v2.</span></li>
 <li><strong data-es="1 de 2:">1 of 2:</strong> <span data-es="Soroban rechazó la simulación. El contrato siguió en v1 y no se envió una transacción.">Soroban rejected the simulation. The contract stayed on v1, and no upgrade transaction was sent.</span></li>
 <li><strong data-es="2 de 2:">2 of 2:</strong> <span data-es="Testnet confirmó la actualización y se verificó que el archivo instalado coincide con el aprobado.">Testnet confirmed the upgrade. The installed file matched the approved file.</span></li>
 </ol>
+<p><span data-es="Ledger confirmado:">Confirmed ledger:</span> <code id="evidence-ledger"></code> · <span data-es="Versión registrada:">Recorded version:</span> <strong>v1 → v2</strong></p>
+<p><span data-es="SHA-256 aprobado e instalado en esa prueba:">SHA-256 approved and installed in that run:</span> <code id="build-digest"></code></p>
+<p data-es="La prueba usó dos credenciales distintas. El recorrido ilustra el trabajo de dos personas; no se grabó una revisión entre dos dispositivos.">The run used two distinct credentials. The walkthrough illustrates two people’s roles; it is not a recording of a two-device review.</p>
 <nav class="links" aria-label="Evidence from the previous run" data-aria-es="Comprobantes de la prueba anterior"><a id="previous-receipt" target="_blank" rel="noopener noreferrer" data-es="Ver transacción de esta prueba ↗">View this transaction ↗</a><a id="previous-contract" target="_blank" rel="noopener noreferrer" data-es="Ver contrato ↗">View contract ↗</a></nav>
-<details><summary data-es="Huella del archivo y prueba ZK local">File fingerprint and local ZK test</summary>
-<p><span data-es="Caatinga compiló el archivo instalado. SHA-256:">Caatinga built the installed file. SHA-256:</span> <code id="build-digest"></code>.</p><p id="private-result"></p></details>
+<details><summary data-es="Prueba ZK local">Local ZK test</summary><p id="private-result"></p></details>
 </section>
 <section id="hosted-fund" tabindex="-1" hidden>
 <p class="ki" data-es="PRUEBA INTERACTIVA">INTERACTIVE DEMO</p>

@@ -4,14 +4,30 @@
 
 ReleaseProof is a Stellar builder tool for teams that maintain upgradeable smart contracts. A review in GitHub can say the code was approved, but it does not enforce which binary gets installed. ReleaseProof makes two distinct approvals a condition of the upgrade itself, bound to the network, contract, proposal nonce and SHA-256 of the candidate WASM. A reviewer can independently check what ended up on-chain.
 
+## Judge walkthrough · about one minute
+
 > [!TIP]
-> **Judging the demo?** [Open ReleaseProof on Vercel](https://releaseproof-stellar.vercel.app/) or go straight to a [confirmed upgrade on Stellar Testnet](https://stellar.expert/explorer/testnet/tx/1ab73dc8e22aa080375ed97700161b090332ce683ef792729aff3c62f4644984). The browser demo creates a temporary Testnet fee payer; you do not need a personal wallet, seed phrase or real funds.
+> **No second device, wallet, or signing required.** Open the [demo](https://releaseproof-stellar.vercel.app/) and click through **Prepare → Await review → Updated** in the terminal. This is a manual replay with illustrated roles and evidence from a real Testnet run, not a recording of two people.
 
-## Try it
+1. **Maintainer:** the existing contract runs v1. The maintainer prepares the v2 WASM, proposes its SHA-256 for that same contract, and waits for the reviewer.
+2. **Waiting for review:** one authorization was not enough. Soroban rejected the simulation, no upgrade transaction was broadcast, and v1 stayed active.
+3. **Reviewer and result:** the reviewer authorizes that same candidate with a separate passkey. The successful upgrade kept the contract address and installed the approved WASM. Open the [confirmed transaction](https://stellar.expert/explorer/testnet/tx/1ab73dc8e22aa080375ed97700161b090332ce683ef792729aff3c62f4644984) and compare the candidate hash in the [recorded run](web/evidence/vercel-testnet.json) with the [read-only ledger check](#verify-the-result).
 
-**Demo scenario:** A team wants to add a payout receipt to a Stellar payments contract that other apps already use. The address should stay the same, and one person must not be able to ship the update alone. The payments feature is illustrative: the demo does not process payouts or issue payout receipts. Its two-role upgrade is real on Stellar Testnet.
+The historical run used two distinct test credentials in one browser, not two independent reviewers or devices. If a Testnet reset makes the historical transaction unavailable, the fixture remains a record of the earlier test, not a live proof. The interactive demo can generate a fresh receipt.
 
-The landing page replays the proposal, the rejected one-approval simulation, and the verified upgrade as an illustrative terminal based on a recorded Testnet run. The preview does not run commands or request signatures. The demo opens in English. Choose **Español** in the language selector, or use the [Spanish link](https://releaseproof-stellar.vercel.app/?lang=es). Choose **See a verified run** for a read-only summary and the explorer receipt from a previous run, or **Try both roles with passkeys** to run it yourself.
+## How a team would use it
+
+Imagine a team adding payout receipts to a payments contract that other apps already call. The payout feature is just context: the demo does not process payouts or issue payout receipts.
+
+- **Maintainer:** compile the successor, upload the candidate WASM, prepare the proposal and give the first authorization. Uploading alone does not upgrade the existing contract.
+- **Reviewer:** independently review the proposed change and authorize the same network, target, proposal nonce and WASM hash with their enrolled account. The maintainer cannot finish with only their own approval.
+- **Execution:** after both authorizations, submit the upgrade and compare the installed WASM to the approved digest while checking that the contract address stayed the same.
+
+The target must already enforce this policy on its only upgrade path. ReleaseProof does not retrofit a contract from the outside. A separate-device reviewer handoff and GitHub Actions integration are not part of this prototype; the team workflow above shows how the on-chain rule would be used.
+
+## Try the live Testnet flow
+
+The [demo](https://releaseproof-stellar.vercel.app/) opens in English. Choose **Español** in the language selector or open the [Spanish version](https://releaseproof-stellar.vercel.app/?lang=es). Choose **See real proof · no setup** for the read-only evidence, or **Try both roles with passkeys** to run both roles in one browser. The live demo uses a temporary fee payer, not a personal wallet or real funds.
 
 1. Select **Start demo**. Friendbot supplies test XLM for the temporary account. Keep the tab open: the fee key exists only in that page's memory.
 2. Create two distinct passkeys, one for the maintainer and one for the reviewer. Creating a passkey does not approve an update. Prepare the v1-to-v2 proposal to deploy your test contract.
@@ -31,7 +47,7 @@ The landing page replays the proposal, the rejected one-approval simulation, and
 | [Caatinga build instructions](tools-caatinga/README.md) | Rebuild both WASMs with pinned tooling and independently check the executable returned by Testnet RPC. |
 
 <details>
-<summary>Check the historical deployed WASM directly from Stellar RPC</summary>
+<summary>Check the currently installed WASM for the recorded contract via Stellar RPC</summary>
 
 ```sh
 cd tools-caatinga
@@ -41,7 +57,7 @@ node verify-live-testnet.mjs \
   c843d205aea2353a7d7add77888d34717b09bd51062cf87e1b2d3448c1acb56a
 ```
 
-The script compares the contract's active hash with the candidate and recomputes SHA-256 from WASM returned by the RPC. Stellar Testnet resets can remove historical fixtures; a fresh demo run creates a new contract.
+The script compares the active hash at the ledger it reads with the approved candidate and recomputes SHA-256 from the WASM returned by RPC. That is a current state check, separate from confirming the past upgrade transaction. If the contract changed again or Testnet reset, the current lookup will not reproduce the earlier state.
 
 </details>
 

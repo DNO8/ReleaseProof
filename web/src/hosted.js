@@ -16,8 +16,9 @@ export function showEvidence() {
   $("release-workspace").hidden = false;
   $("previous-receipt").href = "https://stellar.expert/explorer/testnet/tx/" + demo.twoApprovals.transaction;
   $("previous-contract").href = "https://stellar.expert/explorer/testnet/contract/" + demo.twoApprovals.contract;
-  $("build-digest").textContent = CANDIDATE;
-  $("preview-digest").textContent = CANDIDATE;
+  $("build-digest").textContent = demo.twoApprovals.candidateWasmSha256;
+  $("evidence-ledger").textContent = String(demo.twoApprovals.ledger);
+  $("preview-digest").textContent = demo.twoApprovals.candidateWasmSha256;
   $("preview-contract").textContent = demo.twoApprovals.contract;
   $("workspace-tx").href = $("previous-receipt").href;
   const stages = [...document.querySelectorAll("[data-release-stage]")];

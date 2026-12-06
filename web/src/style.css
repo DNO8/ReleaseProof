@@ -67,3 +67,27 @@ body,.demo-content section{background-image:var(--film-grain)}
 /* Preserve the original Heatwave composition and avoid stacking two grains. */
 .hero-heatwave{background-color:var(--bg)}
 @media(forced-colors:active){:root{--film-grain:none}}
+
+/* The recorded path advances only on selection. Animate the handoff, never the input. */
+.workspace-handoff{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:0;margin:0 0 13px;min-width:0}
+.workspace-handoff li{display:grid;align-content:start;justify-items:start;gap:5px;min-width:0;padding:8px 9px;background:#192120;border:1px solid #32423b;border-radius:8px;color:var(--txt);font-size:.74rem}
+.workspace-handoff .state-chip{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+[data-release-panel=blocked] .workspace-handoff li:last-child{border-color:#705837}
+[data-release-panel=verified] .workspace-handoff li:last-child{border-color:#4e856c}
+.version-change strong{color:var(--mint)}
+#evidence #build-digest{color:var(--mint);word-break:break-all}
+@media(prefers-reduced-motion:no-preference){
+  [data-release-panel="blocked"]:not([hidden]) .workspace-handoff li:last-child,
+  [data-release-panel="verified"]:not([hidden]) .workspace-handoff li:last-child,
+  [data-release-panel="verified"]:not([hidden]) .version-change strong{animation:handoff-enter .42s ease-out both}
+  @keyframes handoff-enter{from{opacity:.35;translate:0 5px}to{opacity:1;translate:0 0}}
+}
+.version-change strong{display:inline-block}
+@media(max-width:520px){.workspace-stages button{line-height:1.2;overflow-wrap:anywhere}.workspace-handoff li{padding:7px}}
+@media(max-width:370px){
+  .site-nav{gap:8px}
+  .brand-mark{width:25px;height:25px}
+  .wordmark{font-size:.89rem;gap:6px}
+  .nav-tools{gap:7px}
+  .site-nav .language-control select{font-size:.84rem;padding-inline:6px}
+}
