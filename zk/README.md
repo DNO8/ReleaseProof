@@ -1,0 +1,27 @@
+# ReleaseProof ZK, private preparation
+
+Two distinct credentials belonging to the two committed authorization roles can sign the same 32-byte proposal commitment. A prover generates a BN254 Groth16 proof. Public input is two unsigned 128-bit big-endian limbs of the commitment and the canonical BN254 field encoding of the combined roster root. An independent Soroban verifier receives only `verify(statement, policy_root, proof)`, not a credential ID, account, public key, signature or role-branch path.
+
+**Trust and scope:** This does not establish that two different people were involved; policy enrollment and recovery must enforce that. It does not prove that arbitrary passkey-generated approvals were observed on the public ledger; the privacy path uses private assertions (never post those addresses/auth entries publicly if privacy is required). A local proving service sees private witness data unless proof generation runs on trusted user-controlled infrastructure. The temporary single-party Groth16 setup is synthetic-only; it is not for Mainnet or durable public deployment. Replace it with a verified ceremony before any reliance. This prototype is not audited.
+
+## Refined browser profile: `gnark/`
+
+- Use gnark v0.16.5 or a separately verified patched successor (see `go.mod` / `go.sum`). The earlier v0.13 experiments were stopped: upstream [P256](https://github.com/Consensys/gnark/security/advisories/GHSA-7fx8-hmgc-82jp) and [gadget soundness](https://github.com/Consensys/gnark/security/advisories/GHSA-3mvx-pp85-pm65) notices require circuit recompilation and a fresh setup. Never use earlier keys.
+- The circuit verifies two actual ES256 signatures, SHA-256 of authenticator and client data, pinned `localhost` RP hash, `http://localhost:5173` origin, challenge and `webauthn.get`, UP/UV flags, no cross-origin, and role-specific MiMC Merkle membership. It accepts simple 37-byte authenticator data and two narrowly defined Chromium transcript formats, including its exact optional GREASE field. Arbitrary browser metadata is not silently accepted. Update/version the circuit before another origin.
+- Distinct P256 points required even if a dishonest roster issued duplicate membership. Trust roster operator to authorize identities and disjoint enrollment; knowledge by third parties or traffic metadata can still undermine anonymity.
+- Run `cd gnark && go run .` for valid/invalid witness tests. Run `go run . <local-public-proof-output.json> [<private disposable captured assertions.json>]` for a proof and native verification. The latter fixture's top-level `challengeHex` must be the intended commitment; it must hold two compact signatures and raw client JSON. Never share the fixture or treat the auto-generated synthetic roster as real enrollment.
+- The circuit does not read a wallet on-chain. ReleaseProof's verifier must be pinned by the gate, using a separately verified roster root. Derive the proposal commitment from domain/version, network, exact gate/contract/build/hash/nonce in the gate; let the verifier verify that *same* commitment. Current gate nonce prevents replay or use of a stale nonce; it is not time expiry. Adding expiry is future work.
+
+## Soroban verifier: `verifier/`
+
+Build with `cargo build --locked --release --target wasm32v1-none`. The constructor pins the verification key bytes, there is no method to replace them. The single-commitment gnark profile authenticates the additional masked commitment using the knowledge pairing and binds it to the declared public fields with SHA-256-to-field. Coordinates use Stellar BN254 big-endian encodings. A malformed point may cause host rejection before returning a boolean, which still fails closed for the caller. The verifier only answers whether a statement is proven; replay and life cycle checks belong to the gate that consumes it.
+
+Wire lengths: `704 / 256` bytes (ordinary Groth16 verification key / proof); `1025 / 384` bytes (single auxiliary commitment gnark verification key / proof). Standard keys are alpha G1, beta/gamma/delta G2, then four IC G1 points. The gnark profile includes one more IC G1, commitment verification G2 points, and one signed-layout public-field bitmask in its immutable key. Proofs use A G1, B G2, C G1, then gnark's optional Commitment and PoK G1. Public fields are not interpreted as labels or accounts. Do not use a synthetic key in a shared deployment.
+
+To run the actual WASM test, point `RP_ZK_WASM` to the compiled verifier and `RP_ZK_FIXTURE` to the proof JSON, then run `cargo test --locked --test native_wasm -- --ignored --nocapture`. The test covers both digest limbs, policy root and malformed proof rejection.
+
+## Isolated compatibility circuit: `approvals.circom`
+
+The standalone Circom circuit verifies distinct **BabyJub** role approvals with Poseidon membership and publicly bound exact commitment. This is a separate compatibility circuit, not Passkey Kit and not a substitute for the P256 proof. `npm ci` and `npx circom2 approvals.circom -l node_modules --r1cs --wasm --sym -o out`; `node fixture.cjs out` creates deliberately synthetic witnesses. Do not deploy these fixture keys.
+
+References: [Stellar ZK developer docs](https://developers.stellar.org/docs/build/apps/zk), [Stellar BN254 Groth16 example](https://github.com/stellar/soroban-examples/tree/a9a06d13ae5f3c479b045f64f909e54cb01aaa27/groth16_verifier), [gnark Groth16 verifier implementation](https://github.com/consensys/gnark/blob/v0.16.5/backend/groth16/bn254/verify.go).

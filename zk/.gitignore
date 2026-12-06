@@ -1,0 +1,12 @@
+.cache/
+node_modules/
+out/
+target/
+*.ptau
+*.zkey
+*.wtns
+*.r1cs
+*.wasm
+proof.json
+fixture.json
+private/

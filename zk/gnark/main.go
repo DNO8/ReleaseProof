@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"math/big"
 	"os"
+	"time"
 
 	"github.com/consensys/gnark-crypto/ecc"
 	cr "github.com/consensys/gnark-crypto/ecc/bn254/fr"
@@ -33,12 +34,14 @@ const origin = "http://localhost:5173"
 const rpID = "localhost"
 const prefix = `{"type":"webauthn.get","challenge":"`
 const suffix = `","origin":"` + origin + `","crossOrigin":false}`
+const chromeExtra = `,"other_keys_can_be_added_here":"do not compare clientDataJSON against a template. See https://goo.gl/yabPex"}`
 const digits = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
 
 type assertion struct {
 	Pub       se.PublicKey[emulated.P256Fp, emulated.P256Fr]
 	Sig       se.Signature[emulated.P256Fr]
 	Flag      frontend.Variable
+	Extra     frontend.Variable
 	Counter   [4]frontend.Variable
 	Salt      frontend.Variable
 	Sibling   [2]frontend.Variable
@@ -117,8 +120,10 @@ func (z *circuit) Define(api frontend.API) error {
 		return err
 	}
 	client := append(uints.NewU8Array([]byte(prefix)), challengeBase64(api, z.Hi, z.Lo)...)
-	client = append(client, uints.NewU8Array([]byte(suffix))...)
-	clientHash := sha(api, client)
+	client = append(client, uints.NewU8Array([]byte(suffix[:len(suffix)-1]))...)
+	short := append(append([]uints.U8{}, client...), uints.NewU8('}'))
+	wide := append(client, uints.NewU8Array([]byte(chromeExtra))...)
+	hashes := [][]uints.U8{sha(api, short), sha(api, wide)}
 	rpHash := sha256.Sum256([]byte(rpID))
 	var roots [2]frontend.Variable
 	for i := range z.Auth {
@@ -147,7 +152,10 @@ func (z *circuit) Define(api frontend.API) error {
 			api.ToBinary(b, 8)
 			body = append(body, uints.U8{Val: b})
 		}
-		body = append(body, clientHash...)
+		api.AssertIsBoolean(a.Extra)
+		for j := range hashes[0] {
+			body = append(body, uints.U8{Val: api.Select(a.Extra, hashes[1][j].Val, hashes[0][j].Val)})
+		}
 		digest := sha(api, body)
 		var bits []frontend.Variable
 		for j := len(digest) - 1; j >= 0; j-- {
@@ -243,7 +251,7 @@ func assignment(digest [32]byte, actualOrigin, actualRp string, actualFlag uint8
 		z.Auth[i] = assertion{
 			Pub:  se.PublicKey[emulated.P256Fp, emulated.P256Fr]{X: emulated.ValueOf[emulated.P256Fp](k[0].X), Y: emulated.ValueOf[emulated.P256Fp](k[0].Y)},
 			Sig:  se.Signature[emulated.P256Fr]{R: emulated.ValueOf[emulated.P256Fr](r), S: emulated.ValueOf[emulated.P256Fr](s)},
-			Flag: actualFlag, Counter: [4]frontend.Variable{0, 0, 0, 1},
+			Flag: actualFlag, Extra: 0, Counter: [4]frontend.Variable{0, 0, 0, 1},
 			Salt: salts[0], Sibling: [2]frontend.Variable{leaves[1], mhNative(bi(19002), leaves[2], leaves[3])}, Direction: [2]frontend.Variable{0, 0},
 		}
 	}
@@ -290,15 +298,51 @@ func main() {
 		return
 	}
 	// Local setup, disposable only. Use a verified independent ceremony before any real deployment.
-	pk, vk, err := groth16.Setup(r1)
-	checked(err)
+	pk, vk := groth16.NewProvingKey(ecc.BN254), groth16.NewVerifyingKey(ecc.BN254)
+	stage := time.Now()
+	cache := os.Getenv("RP_LOCAL_SETUP")
+	if cache != "" {
+		if _, err := os.Stat(cache + ".pk"); err == nil {
+			pf, err := os.Open(cache + ".pk")
+			checked(err)
+			_, err = pk.ReadFrom(pf)
+			checked(err)
+			checked(pf.Close())
+			vf, err := os.Open(cache + ".vk")
+			checked(err)
+			_, err = vk.ReadFrom(vf)
+			checked(err)
+			checked(vf.Close())
+			fmt.Printf("read explicit local circuit setup in %s\n", time.Since(stage))
+		} else {
+			pk, vk, err = groth16.Setup(r1)
+			checked(err)
+			fmt.Printf("synthetic setup complete in %s\n", time.Since(stage))
+			pf, err := os.OpenFile(cache+".pk", os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+			checked(err)
+			_, err = pk.WriteTo(pf)
+			checked(err)
+			checked(pf.Close())
+			vf, err := os.OpenFile(cache+".vk", os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+			checked(err)
+			_, err = vk.WriteTo(vf)
+			checked(err)
+			checked(vf.Close())
+		}
+	} else {
+		pk, vk, err = groth16.Setup(r1)
+		checked(err)
+		fmt.Printf("synthetic setup complete in %s\n", time.Since(stage))
+	}
 	w, err := frontend.NewWitness(&z, ecc.BN254.ScalarField())
 	checked(err)
 	pub, err := w.Public()
 	checked(err)
+	stage = time.Now()
 	proof, err := groth16.Prove(r1, pk, w, backend.WithProverHashToFieldFunction(sha256.New()))
 	checked(err)
 	checked(groth16.Verify(proof, vk, pub, backend.WithVerifierHashToFieldFunction(sha256.New())))
+	fmt.Printf("Groth16 proof generated and verified in %.3f seconds\n", time.Since(stage).Seconds())
 	p := proof.(*gb.Proof)
 	v := vk.(*gb.VerifyingKey)
 	// Gnark R1CS may use extra proof commitments for its lookup/bit instructions.

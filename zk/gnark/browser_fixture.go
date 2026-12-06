@@ -58,7 +58,11 @@ func browserAssignment(path string) (circuit, [32]byte) {
 		}
 		auth := unhex(a.Authenticator, 37)
 		client := []byte(a.Client)
-		if string(client) != prefix+base64.RawURLEncoding.EncodeToString(digest[:])+suffix {
+		head := prefix + base64.RawURLEncoding.EncodeToString(digest[:])
+		extra := 0
+		if string(client) == head+suffix[:len(suffix)-1]+chromeExtra {
+			extra = 1
+		} else if string(client) != head+suffix {
 			panic("unsupported clientDataJSON profile")
 		}
 		rd := sha256.Sum256([]byte(rpID))
@@ -90,7 +94,7 @@ func browserAssignment(path string) (circuit, [32]byte) {
 		z.Auth[i] = assertion{
 			Pub:  se.PublicKey[emulated.P256Fp, emulated.P256Fr]{X: emulated.ValueOf[emulated.P256Fp](x), Y: emulated.ValueOf[emulated.P256Fp](y)},
 			Sig:  se.Signature[emulated.P256Fr]{R: emulated.ValueOf[emulated.P256Fr](r), S: emulated.ValueOf[emulated.P256Fr](s)},
-			Flag: auth[32], Counter: [4]frontend.Variable{auth[33], auth[34], auth[35], auth[36]},
+			Flag: auth[32], Extra: extra, Counter: [4]frontend.Variable{auth[33], auth[34], auth[35], auth[36]},
 			Salt: salts[0], Sibling: [2]frontend.Variable{leaves[1], parents[1]}, Direction: [2]frontend.Variable{0, 0},
 		}
 	}
