@@ -23,7 +23,13 @@ Imagine a team adding payout receipts to a payments contract that other apps alr
 - **Reviewer:** independently review the proposed change and authorize the same network, target, proposal nonce and WASM hash with their enrolled account. The maintainer cannot finish with only their own approval.
 - **Execution:** after both authorizations, submit the upgrade and compare the installed WASM to the approved digest while checking that the contract address stayed the same.
 
-The target must already enforce this policy on its only upgrade path. ReleaseProof does not retrofit a contract from the outside. A separate-device reviewer handoff and GitHub Actions integration are not part of this prototype; the team workflow above shows how the on-chain rule would be used.
+The target must already enforce this policy on its only upgrade path. ReleaseProof does not retrofit a contract from the outside.
+
+### Terminal-to-passkey pilot
+
+The [team pilot](web/TEAM-PILOT.md) lets a maintainer prepare a compatible upgrade from a local WASM file and send separate, short-lived review links. Each role approves with its enrolled passkey and returns the JSON privately; the CLI verifies both approvals and the installed bytes. GitHub is an optional notification channel, not an authority. The private-repository issue command defaults to a local draft, and the landing notification is only a simulation. No GitHub Actions, server-side signing or automatic approval relay.
+
+In a [separate Testnet run](https://stellar.expert/explorer/testnet/tx/55abc16865e5117aeb24a0e2ac425a29c872f711e4b53e8ca920ed7f77749186), two independent browser profiles with virtual passkeys upgraded a disposable contract with a WASM supplied by file. The installed hash matched, and one fresh approval still could not authorize a subsequent upgrade. This was an automated pilot, not a physical two-person or notification-delivery test.
 
 ## Try the live Testnet flow
 
