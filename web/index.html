@@ -10,13 +10,26 @@
 <main>
 <header><p class="ki">RELEASEPROOF · STELLAR TESTNET</p><h1>Aprueba el código exacto.</h1><p>Dos billeteras con passkeys autorizan el mismo cambio. Soroban decide si se puede ejecutar.</p></header>
 <aside>Modo transparente de prueba: las autorizaciones y las billeteras son visibles en Testnet. Este flujo no ofrece anonimato.</aside>
-<section><h2>1. Conecta dos billeteras</h2><p>Usa credenciales distintas para el mantenedor y el revisor. Comprueba que las direcciones estén configuradas en el contrato que usarás.</p><div class="row">
+<section id="evidence" hidden>
+<h2>Prueba ya verificada</h2>
+<p>Con una aprobación, Soroban rechazó la simulación. Con dos, el mismo contrato pasó de v1 a v2. Los roles de esa ejecución usaron dos credenciales de prueba distintas.</p>
+<nav class="links"><a id="previous-receipt" target="_blank" rel="noopener noreferrer">Ver actualización en Stellar Expert ↗</a><a id="previous-contract" target="_blank" rel="noopener noreferrer">Ver contrato ↗</a></nav>
+<details><summary>Ver build y resultado de la prueba privada</summary>
+<p>Caatinga compiló el WASM que se instaló. SHA-256: <code id="build-digest"></code>.</p><p id="private-result"></p></details>
+</section>
+<section id="hosted-fund" hidden>
+<h2>Inicia tu propia prueba</h2>
+<p>Se crea una cuenta temporal para pagar las comisiones con XLM de prueba. Su clave no sale del navegador y se pierde al recargar. No necesitas conectar una wallet personal.</p>
+<div class="row"><button id="fund">Iniciar con XLM de prueba</button><button id="check-funds" class="secondary" hidden>Comprobar saldo</button></div>
+<small id="payer-address"></small><a id="fund-manual" target="_blank" rel="noopener noreferrer" hidden>Abrir faucet oficial ↗</a>
+</section>
+<section><h2>1. Conecta dos billeteras</h2><p>Usa credenciales distintas para el mantenedor y el revisor. <span id="roles-help">Comprueba que las direcciones estén configuradas en el contrato que usarás.</span></p><div class="row">
 <div><h3>Mantenedor</h3><button id="maintainer">Crear billetera con passkey</button><small id="maintainer-state">No conectada</small></div>
 <div><h3>Revisor</h3><button id="reviewer">Crear billetera con passkey</button><small id="reviewer-state">No conectada</small></div>
 </div></section>
 <section><h2>2. Prepara la actualización</h2>
-<label for="target">Contrato ReleaseProof</label><input id="target" autocomplete="off" spellcheck="false" placeholder="C…">
-<label for="hash">SHA-256 del nuevo WASM (64 caracteres hex)</label><input id="hash" autocomplete="off" spellcheck="false">
+<div id="technical-inputs"><label for="target">Contrato ReleaseProof</label><input id="target" autocomplete="off" spellcheck="false" placeholder="C…">
+<label for="hash">SHA-256 del nuevo WASM (64 caracteres hex)</label><input id="hash" autocomplete="off" spellcheck="false"></div>
 <button id="prepare">Revisar actualización</button><p id="statement"></p><dl id="summary" hidden>
 <dt>Contrato</dt><dd id="target-display"></dd><dt>SHA-256 objetivo</dt><dd id="hash-display"></dd><dt>Versión de aprobación</dt><dd id="nonce-display"></dd></dl>
 </section>
@@ -24,8 +37,8 @@
 <button id="approve-maintainer" disabled>Aprobar como mantenedor</button><button id="approve-reviewer" disabled>Aprobar como revisor</button></div>
 <p id="count">0 de 2 aprobaciones.</p>
 <div class="row"><button id="verify-incomplete" disabled>Probar una sola aprobación</button><button id="submit" disabled>Ejecutar con dos aprobaciones</button></div>
-<p id="tx"></p></section>
-<p id="status" role="status" aria-live="polite"></p>
+<p id="tx"></p><a id="pending-link" target="_blank" rel="noopener noreferrer" hidden>Consultar última transacción enviada ↗</a></section>
+<div class="statusbar"><p id="status" role="status" aria-live="polite"></p></div>
 </main>
 <script type="module" src="/src/main.js"></script>
 </body></html>

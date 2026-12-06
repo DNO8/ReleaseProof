@@ -1,4 +1,5 @@
 import "./style.css";
+import { createHosted, showEvidence, CANDIDATE } from "./hosted.js";
 import { PasskeyKit, PasskeySigner } from "passkey-kit";
 import { IndexedDBStorage } from "passkey-kit/storage";
 import { Contract, Networks, StrKey, Transaction, TransactionBuilder, scValToNative, xdr } from "@stellar/stellar-sdk";
@@ -16,6 +17,28 @@ const wallets = Object.fromEntries(Object.keys(roles).map(role => [role, {kit: n
 let proposal = null;
 let busy = false;
 const rpc = wallets.maintainer.kit.rpc;
+const hosted = import.meta.env.VITE_RELEASEPROOF_HOSTED === "1" ? createHosted(rpc) : null;
+let funded = !hosted;
+let upgraded = false;
+if (hosted) {
+  showEvidence();
+  $("hosted-fund").hidden = false;
+  $("technical-inputs").hidden = true;
+  $("roles-help").textContent = "Cada rol tendrá una billetera distinta. La demo crea el contrato con ambas.";
+  $("hash").value = CANDIDATE;
+  action("fund", async () => {
+    status("Solicitando XLM de prueba a Friendbot…");
+    $("check-funds").hidden = false;
+    await hosted.fund();
+    funded = true;
+    status("Cuenta financiada. Crea las dos passkeys para continuar.");
+  });
+  action("check-funds", async () => {
+    await hosted.account();
+    funded = true;
+    status("Cuenta financiada. Crea las dos passkeys para continuar.");
+  });
+}
 function status(message, error = false) {
   $("status").textContent = message;
   $("status").dataset.error = String(error);
@@ -29,12 +52,13 @@ function reset() {
 }
 function count() { return proposal?.signed.size ?? 0; }
 function render() {
-  $("prepare").disabled = busy || !Object.values(wallets).every(wallet => wallet.address);
+  $("prepare").disabled = busy || upgraded || !funded || !Object.values(wallets).every(wallet => wallet.address);
   for (const role of Object.keys(roles)) {
-    $(role).disabled = busy || Boolean(wallets[role].address);
+    $(role).disabled = busy || !funded || Boolean(wallets[role].address);
     $("approve-" + role).disabled = busy || !proposal || proposal.signed.has(wallets[role].address);
   }
   $("target").disabled = $("hash").disabled = busy;
+  if (hosted) $("fund").disabled = $("check-funds").disabled = busy || funded;
   $("count").textContent = count() + " de 2 aprobaciones.";
   $("verify-incomplete").disabled = busy || count() !== 1;
   $("submit").disabled = busy || count() !== 2;
@@ -48,6 +72,11 @@ function action(id, fn) {
   });
 }
 async function submitRequest(path, message) {
+  if (hosted) {
+    if (path === "wallet") return hosted.wallet(message.xdr);
+    if (path === "upgrade") return hosted.upgrade(message,makeTx);
+    throw new Error("Operación no soportada en la demo.");
+  }
   const response = await fetch("/api/" + path, {
     method:"POST", headers:{"content-type":"application/json"}, cache:"no-store", body:JSON.stringify(message),
   });
@@ -56,6 +85,7 @@ async function submitRequest(path, message) {
   return body;
 }
 async function source() {
+  if (hosted) return hosted.account();
   const response = await fetch("/api/config", {cache:"no-store"});
   const data = await response.json().catch(() => null);
   if (!response.ok || !StrKey.isValidEd25519PublicKey(data?.source ?? "")) throw new Error("Falta configurar el relayer local de Testnet.");
@@ -87,7 +117,7 @@ function withAuth(tx, entries) {
 }
 for (const role of Object.keys(roles)) {
   const roleStorageKey = "releaseproof.testnet.v1." + role;
-  const savedCredential = sessionStorage.getItem(roleStorageKey);
+  const savedCredential = hosted ? null : sessionStorage.getItem(roleStorageKey);
   if (savedCredential) $(role).textContent = "Reconectar con passkey";
   action(role, async () => {
     const wallet = wallets[role];
@@ -118,7 +148,7 @@ for (const role of Object.keys(roles)) {
     if (connected.contractId !== created.contractId) throw new Error("La billetera conectada no coincide con la creada.");
     wallet.address = connected.contractId;
     wallet.keyId = connected.keyIdBase64;
-    sessionStorage.setItem(roleStorageKey,wallet.keyId);
+    if (!hosted) sessionStorage.setItem(roleStorageKey,wallet.keyId);
     $(role + "-state").textContent = wallet.address;
     $(role).textContent = "Billetera conectada";
     status("Billetera de " + roles[role] + " confirmada. Es una cuenta de prueba.");
@@ -141,6 +171,10 @@ for (const role of Object.keys(roles)) {
 for (const id of ["target","hash"]) $(id).addEventListener("input",reset);
 action("prepare",async () => {
   reset();
+  if (hosted && !$("target").value) {
+    status("Creando tu contrato ReleaseProof de prueba en Testnet…");
+    $("target").value=await hosted.setup(wallets.maintainer.address,wallets.reviewer.address);
+  }
   const target = checkContract($("target").value.trim());
   const hash = checkHash($("hash").value.trim());
   const account = await source();
@@ -197,13 +231,20 @@ action("submit",async () => {
   if (tx.status !== Api.GetTransactionStatus.SUCCESS) throw new Error("El RPC no confirmó el éxito en Testnet.");
   const wasNonce = nonce;
   const isNonce = await read(target,"nonce",[],await source());
+  if (hosted) {
+    upgraded = true;
+    $("pending-link").hidden = true;
+  }
   reset();
   const anchor = document.createElement("a");
   anchor.href = "https://stellar.expert/explorer/testnet/tx/" + receipt.hash;
   anchor.target = "_blank"; anchor.rel = "noopener noreferrer";
   anchor.textContent = "Ver transacción confirmada en Testnet";
   $("tx").append(anchor);
-  status(isNonce === wasNonce + 1n ? "Testnet confirmó la transacción y avanzó el nonce." : "Testnet confirmó la transacción. El nonce actual requiere revisión.");
+  const installed = hosted ? Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",await rpc.getContractWasmByContractId(target))),x=>x.toString(16).padStart(2,"0")).join("") : hash;
+  status(isNonce === wasNonce + 1n && installed === hash
+    ? (hosted ? "Actualización confirmada: Soroban instaló exactamente el WASM aprobado." : "Testnet confirmó la transacción y avanzó el nonce.")
+    : "La transacción existe. El estado actual requiere revisión.");
 });
 if (import.meta.env.VITE_RELEASEPROOF_TESTNET_CONTRACT) $("target").value = import.meta.env.VITE_RELEASEPROOF_TESTNET_CONTRACT;
 if (import.meta.env.VITE_RELEASEPROOF_TARGET_WASM) $("hash").value = import.meta.env.VITE_RELEASEPROOF_TARGET_WASM;

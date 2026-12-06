@@ -34,3 +34,34 @@ The private QA runner used Chromium and its virtual authenticator, **not** two i
 - Two approvals: [the signed upgrade transaction](https://stellar.expert/explorer/testnet/tx/1870a4749d277a4eb9950c593e4c9e025c80d75ae16f3e6c4d9215d03f13f235) was broadcast and confirmed. A separate live read confirmed the contract remained at the same address and changed to version 2, nonce 1, and the exact Caatinga candidate digest. See [sanitized evidence](evidence/testnet-public.json).
 
 The expiry is derived from the successful RPC simulation's ledger sequence rather than decoding full ledger-header XDR. This also avoids a newer protocol extension not understood by this pinned SDK. No ZK assertion or proof was used in this **public** Testnet transaction.
+
+## Hosted Testnet demo
+
+[Open the Vercel demo](https://releaseproof-stellar.vercel.app/). Use the canonical
+hostname for passkeys. In this mode there is no application server, relayer
+secret, production key or Mainnet option. The browser creates one disposable
+fee payer in memory and sends its public address to Stellar's official Friendbot
+when the visitor starts a run. If the faucet is temporarily unavailable, the site
+can still show the historical verified receipt without submitting anything.
+Do not refresh while a run is active. Testnet wallets and authorization events
+are public; the two credentials in a one-person demo are not independent humans.
+
+After the faucet confirms, create both passkeys. ReleaseProof creates a fresh
+contract with those role addresses and locks the proposal to the Caatinga build.
+Confirm one approval and test the refusal; it does not broadcast. Confirm the
+other approval and explicitly execute. Success requires both the expected ledger
+nonce and the SHA-256 of the installed WASM to match. The local-only ZK flow is
+documented on the page; no hosted private verification or upgrade is implied.
+
+Reproduce the frontend from the repository root with:
+
+```sh
+cd web
+npm ci
+npm test
+npm run build:hosted
+```
+
+Only the built frontend, two public demo WASMs and sanitized test summaries
+are served by Vercel. Never deploy the loopback sponsoring API
+as a public web route or publish local witness material.

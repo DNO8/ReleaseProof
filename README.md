@@ -6,6 +6,8 @@ This is a private development workspace, not a public release, a hackathon submi
 
 No agents or x402 form part of the product. Approvals remain human.
 
+[Hosted demo on Vercel](https://releaseproof-stellar.vercel.app/): repeat the transparent Passkey Kit flow on Stellar Testnet. The private ZK flow remains a separate local verification.
+
 ## What v1 must demonstrate
 
 1. A reproducible Caatinga workflow for building the original and proposed WASM, recording exact SHA-256 digests, inspecting the active version and reproducing the deployment.
