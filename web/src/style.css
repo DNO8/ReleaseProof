@@ -101,7 +101,21 @@ body,.demo-content section{background-image:var(--film-grain)}
 .team-status[data-error=true]{color:#ffb5a9}
 
 /* An inline mock of the reviewer's inbox, never an external notification. */
-.workspace-notice{margin-top:14px;min-width:0;border:1px solid #394841;border-radius:10px;background:#121917;color:var(--txt);overflow:hidden}
+.workspace-panels{display:grid;min-width:0}
+.workspace-panels>[data-release-panel]{grid-area:1/1;min-width:0;align-self:start}
+.workspace-panels>[data-release-panel][hidden]{display:block!important;visibility:hidden;pointer-events:none}
+#workspace-tx[hidden]{display:inline-flex!important;visibility:hidden}
+.workspace-footer .terminal-caption{flex:1 1 0;min-width:0;order:-1}
+.workspace-notice{position:relative;margin-top:11px;padding:0;min-width:0;border:1px solid #394841;border-radius:8px;background:#121917;color:var(--txt)}
+.notice-toggle{display:flex;align-items:center;gap:6px;min-height:44px;padding:5px 9px;list-style:none;border-radius:8px;font-size:.74rem;font-weight:650}
+.notice-toggle::-webkit-details-marker{display:none}
+.notice-toggle .notice-channel{margin-right:auto}
+.notice-toggle:hover,.workspace-notice[open]>.notice-toggle{background:#202b27}
+.notice-toggle:focus-visible,.notice-dropdown:focus-visible{outline:2px solid var(--mint);outline-offset:1px}
+.notice-chevron{flex:none;color:var(--mint)}
+.workspace-notice[open] .notice-chevron{transform:rotate(180deg)}
+.notice-dropdown{position:absolute;inset-inline:-1px;bottom:calc(100% + 6px);z-index:2;max-block-size:min(230px,42svh);overflow:auto;overscroll-behavior:contain;border:1px solid #4e6258;border-radius:10px;background:#121917;box-shadow:0 9px 22px #0009}
+
 .notice-inbox,.notice-meta{display:flex;justify-content:space-between;align-items:center;gap:6px 10px;flex-wrap:wrap}
 .notice-inbox{padding:8px 11px;border-bottom:1px solid #394841;background:#202b27;font-size:.74rem;font-weight:650}
 .notice-channel,.notice-meta>span:first-child{display:inline-flex;align-items:center;gap:7px;min-width:0}
@@ -123,7 +137,3 @@ body,.demo-content section{background-image:var(--film-grain)}
 .notice-proposal{border-top:1px solid #394841;padding-top:9px}
 .notice-proposal .workspace-readout{padding-top:6px;border:0;gap:4px 8px}
 .notice-proposal p{margin-top:8px}
-@media(prefers-reduced-motion:no-preference){
-  [data-release-panel=blocked]:not([hidden]) .workspace-notice{animation:notice-arrival .32s ease-out both}
-  @keyframes notice-arrival{from{opacity:.45;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
-}

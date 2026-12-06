@@ -25,8 +25,19 @@ export function showEvidence() {
   $("workspace-tx").href = $("previous-receipt").href;
   const stages = [...document.querySelectorAll("[data-release-stage]")];
   const panels = [...document.querySelectorAll("[data-release-panel]")];
+  const notice = $("workspace-notice");
+  notice.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !notice.open) return;
+    event.preventDefault();
+    notice.open = false;
+    notice.querySelector("summary").focus();
+  });
+  document.addEventListener("pointerdown", (event) => {
+    if (notice.open && !notice.contains(event.target)) notice.open = false;
+  });
   for (const button of stages) button.addEventListener("click", () => {
     const active = button.dataset.releaseStage;
+    if (active !== "blocked") notice.open = false;
     for (const stage of stages) stage.setAttribute("aria-pressed", String(stage === button));
     for (const panel of panels) panel.hidden = panel.dataset.releasePanel !== active;
     $("workspace-tx").hidden = active !== "verified";

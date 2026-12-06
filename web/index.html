@@ -41,6 +41,7 @@
 </nav>
 <div class="workspace-output" id="workspace-output" aria-live="polite">
 <div class="workspace-breadcrumb"><span aria-hidden="true">~/</span>payments/release-v2</div>
+<div class="workspace-panels">
 <div data-release-panel="proposal">
 <div class="terminal-log"><code><span class="terminal-prompt" aria-hidden="true">$</span>stellar contract build</code><span class="terminal-result" data-es="v2 compilada · v1 sigue activa">v2 built · v1 still active</span></div>
 <h2 data-es="El mantenedor prepara la v2">Maintainer prepares v2</h2>
@@ -66,7 +67,16 @@
 <dt data-es="Contrato activo">Live contract</dt><dd>v1</dd>
 <dt data-es="Aprobaciones">Approvals</dt><dd data-es="1 de 2">1 of 2</dd>
 </dl>
-<div class="workspace-notice">
+<details class="workspace-notice" id="workspace-notice">
+  <summary class="notice-toggle">
+    <span class="notice-channel">
+      <i class="notice-unread" aria-hidden="true"></i>
+      <span data-es="Notificación de GitHub">GitHub notification</span>
+    </span>
+    <span class="notice-simulation" data-es="Simulación">Simulation</span>
+    <span class="notice-chevron" aria-hidden="true">⌄</span>
+  </summary>
+  <div class="notice-dropdown" tabindex="0" role="region" aria-label="GitHub notification" data-aria-es="Notificación de GitHub">
   <div class="notice-inbox">
     <span class="notice-channel">
       <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.5h3l1.2 2h3.6l1.2-2h3M2 8.5 4 3h8l2 5.5V13H2z"/></svg>
@@ -95,7 +105,8 @@
       </div>
     </details>
   </div>
-</div>
+  </div>
+</details>
 </div>
 <div data-release-panel="verified" hidden>
 <div class="terminal-log"><code data-es="Verificar el WASM instalado en Stellar">Verify the installed WASM on Stellar</code><span class="terminal-result" data-es="El WASM instalado coincide con el hash aprobado.">Installed WASM matches the approved hash.</span></div>
@@ -109,6 +120,7 @@
 <dt data-es="Versión registrada">Recorded version</dt><dd><span class="version-change">v1 <span aria-hidden="true">→</span> <strong>v2</strong></span></dd>
 <dt data-es="Misma dirección">Same address</dt><dd><code id="preview-contract"></code></dd>
 </dl>
+</div>
 </div>
 </div>
 </div>
