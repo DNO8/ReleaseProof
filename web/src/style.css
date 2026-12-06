@@ -33,3 +33,25 @@ main{max-width:1320px;padding:0 clamp(16px,4vw,54px) 70px}
 @media(max-width:520px){.hero{padding-top:30px}.site-nav{min-height:64px}.nav-tools{gap:10px}.nav-github{font-size:.8rem}.workspace-body{display:flex;flex-direction:column}.workspace-stages{flex-direction:row;border-right:0;border-bottom:1px solid var(--line);padding:5px}.workspace-stages button{justify-content:center;min-width:0;gap:4px;padding:5px;font-size:.72rem}.workspace-output{padding:14px}.workspace-live{letter-spacing:.03em}.workspace-bar{gap:6px}.window-indicators{display:none}.demo-content section{padding:16px}}
 
 .site-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 18px;border-top:1px solid var(--line);margin-top:40px;padding:18px 0 0;color:var(--muted);font-size:.875rem}.site-footer span{display:inline-flex;align-items:center;gap:7px;font-weight:700;color:var(--txt)}.site-footer a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:.22em}
+
+/* Terminal transcript: an illustrative replay, separate from the interactive signing demo. */
+.release-workspace{background:#111615;min-height:395px;border-color:#3b4d46}
+.workspace-bar{background:#202725}
+.workspace-breadcrumb{color:#a9b8b2;margin-bottom:10px}
+.workspace-breadcrumb span{color:var(--mint);margin-right:4px}
+.terminal-log{font-family:ui-monospace,Consolas,monospace;background:#0d100f;border:1px solid #304039;border-radius:8px;padding:10px 11px;font-size:.76rem;line-height:1.5;overflow-wrap:anywhere}
+.terminal-log code{color:var(--txt);display:block;white-space:normal}
+.terminal-prompt{color:var(--mint);padding-right:.65em}
+.terminal-result{display:block;color:#b0c8bd;margin-top:5px}
+[data-release-panel="blocked"] .terminal-result{color:#ffe4aa}
+[data-release-panel="verified"] .terminal-result{color:var(--mint)}
+[data-release-panel]:not([hidden]) .terminal-log{animation:terminal-enter .32s ease-out both}
+@keyframes terminal-enter{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.workspace-footer{padding-block:5px;align-items:center}
+.terminal-play{padding:6px 10px;background:transparent;color:var(--mint);font-size:.78rem}
+.terminal-play:hover{background:#29362f}
+.terminal-caption{flex-basis:100%;margin:0 0 6px;font-size:.73rem;color:var(--muted)}
+.terminal-play span:not([hidden]){display:inline-flex;align-items:center;gap:8px}
+#play-release-label::before{content:"";border-left:7px solid currentColor;border-block:4px solid transparent}
+#pause-release-label::before{content:"";width:8px;height:9px;border-inline:2px solid currentColor}
+@media(prefers-reduced-motion:reduce){[data-release-panel]:not([hidden]) .terminal-log{animation:none}}

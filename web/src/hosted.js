@@ -22,11 +22,38 @@ export function showEvidence() {
   $("workspace-tx").href = $("previous-receipt").href;
   const stages = [...document.querySelectorAll("[data-release-stage]")];
   const panels = [...document.querySelectorAll("[data-release-panel]")];
-  for (const button of stages) button.addEventListener("click", () => {
-    const active = button.dataset.releaseStage;
-    for (const stage of stages) stage.setAttribute("aria-pressed", String(stage === button));
+  let activeStage = 0;
+  let timer;
+  function showStage(index) {
+    activeStage = index;
+    const active = stages[index].dataset.releaseStage;
+    stages.forEach((stage, i) => stage.setAttribute("aria-pressed", String(i === index)));
     for (const panel of panels) panel.hidden = panel.dataset.releasePanel !== active;
     $("workspace-tx").hidden = active !== "verified";
+  }
+  function stopPlayback() {
+    clearTimeout(timer);
+    timer = undefined;
+    $("play-release-label").hidden = false;
+    $("pause-release-label").hidden = true;
+  }
+  function queueNext() {
+    timer = setTimeout(() => {
+      showStage(activeStage + 1);
+      if (activeStage === stages.length - 1) stopPlayback();
+      else queueNext();
+    }, 3500);
+  }
+  stages.forEach((button, index) => button.addEventListener("click", () => {
+    stopPlayback();
+    showStage(index);
+  }));
+  $("play-release").addEventListener("click", () => {
+    if (timer !== undefined) return stopPlayback();
+    if (activeStage === stages.length - 1) showStage(0);
+    $("play-release-label").hidden = true;
+    $("pause-release-label").hidden = false;
+    queueNext();
   });
   setCopy($("private-result"), "Soroban local verificó una prueba ZK de {bytes} bytes y actualizó el contrato de v1 a v2. Rechazó cambiar el WASM y reutilizar la prueba. Este recorrido todavía no está disponible en Testnet.", {bytes:privateEvidence.proof_bytes});
 }

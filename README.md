@@ -11,7 +11,7 @@ ReleaseProof is a Stellar builder tool for teams that maintain upgradeable smart
 
 **Demo scenario:** A team wants to add a payout receipt to a Stellar payments contract that other apps already use. The address should stay the same, and one person must not be able to ship the update alone. The payments feature is illustrative: the demo does not process payouts or issue payout receipts. Its two-role upgrade is real on Stellar Testnet.
 
-The landing page previews the proposal, the rejected one-approval simulation, and the verified upgrade in a read-only release workspace. The demo opens in English. Choose **Español** in the language selector, or use the [Spanish link](https://releaseproof-stellar.vercel.app/?lang=es). Choose **See a verified run** for a read-only summary and the explorer receipt from a previous run, or **Try both roles with passkeys** to run it yourself.
+The landing page replays the proposal, the rejected one-approval simulation, and the verified upgrade as an illustrative terminal based on a recorded Testnet run. The preview does not run commands or request signatures. The demo opens in English. Choose **Español** in the language selector, or use the [Spanish link](https://releaseproof-stellar.vercel.app/?lang=es). Choose **See a verified run** for a read-only summary and the explorer receipt from a previous run, or **Try both roles with passkeys** to run it yourself.
 
 1. Select **Start demo**. Friendbot supplies test XLM for the temporary account. Keep the tab open: the fee key exists only in that page's memory.
 2. Create two distinct passkeys, one for the maintainer and one for the reviewer. Creating a passkey does not approve an update. Prepare the v1-to-v2 proposal to deploy your test contract.
