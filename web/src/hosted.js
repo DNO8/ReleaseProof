@@ -54,7 +54,7 @@ export function createHosted(rpc) {
     }
     throw new Error("El faucet aún no financia la cuenta. Abre el enlace al faucet y pulsa «Comprobar saldo».");
   }
-  async function send(operation, maxFee = 50_000_000n) {
+  async function send(operation, maxFee = 50_000_000n, authorizeSourceDeployment = false) {
     await checkNetwork();
     if (pendingHash) {
       const prior = await rpc.getTransaction(pendingHash).catch(() => null);
@@ -66,8 +66,20 @@ export function createHosted(rpc) {
     }
     const tx = new TransactionBuilder(await account(),{networkPassphrase:Networks.TESTNET,fee:"100"})
       .addOperation(operation).setTimeout(90).build();
-    const sim = await rpc.simulateTransaction(tx,undefined,"enforce",true);
+    const sim = await rpc.simulateTransaction(tx,undefined,authorizeSourceDeployment ? "record" : "enforce",true);
     if (!Api.isSimulationSuccess(sim) || Api.isSimulationRestore(sim) || !sim.result) throw new Error("Testnet rechazó la simulación. No se envió la transacción.");
+    if (authorizeSourceDeployment) {
+      const fn = operation.body().invokeHostFunctionOp().hostFunction();
+      const [entry] = sim.result.auth;
+      const root = entry?.rootInvocation();
+      if (sim.result.auth.length !== 1 || entry.credentials().switch().name !== "sorobanCredentialsSourceAccount" ||
+          root.subInvocations().length ||
+          fn.switch().name !== "hostFunctionTypeCreateContractV2" ||
+          root.function().switch().name !== "sorobanAuthorizedFunctionTypeCreateContractV2HostFn" ||
+          !root.function().createContractV2HostFn().toXDR().equals(fn.createContractV2().toXDR())) {
+        throw new Error("Testnet devolvió una autorización de creación inesperada.");
+      }
+    }
     const assembled = assembleTransaction(tx,sim).build();
     if (BigInt(assembled.fee) > maxFee) throw new Error("La comisión supera el límite de la demo.");
     assembled.sign(payer);
@@ -112,7 +124,7 @@ export function createHosted(rpc) {
     const result=await send(Operation.createCustomContract({
       address:new Address(payer.publicKey()), wasmHash:Buffer.from(BASE,"hex"),
       salt:Buffer.from(crypto.getRandomValues(new Uint8Array(32))), constructorArgs:[policy],
-    }));
+    }),50_000_000n,true);
     const target=scValToNative(result.retval);
     approved={target,maintainer,reviewer};
     return target;
