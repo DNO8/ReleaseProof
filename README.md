@@ -82,3 +82,7 @@ Passkey Kit gives maintainers browser approvals without seed phrases. Soroban is
 
 > [!NOTE]
 > Initial prototyping and Testnet verification predate the announced Dec 8 building period. The Git history preserves that timeline; this repository is not a claim of eligibility or a completed submission.
+
+## Brand assets
+
+[Brand board (PDF)](web/public/brand/brandboard.pdf) · [Symbol (SVG)](web/public/brand/mark.svg) · [Logo for dark surfaces (SVG)](web/public/brand/logo-dark-surface.svg) · [Logo for light surfaces (SVG)](web/public/brand/logo-light-surface.svg).
