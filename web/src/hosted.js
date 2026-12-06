@@ -20,6 +20,8 @@ export function showEvidence() {
   $("evidence-ledger").textContent = String(demo.twoApprovals.ledger);
   $("preview-digest").textContent = demo.twoApprovals.candidateWasmSha256;
   $("preview-contract").textContent = demo.twoApprovals.contract;
+  $("notice-contract").textContent = demo.twoApprovals.contract;
+  $("notice-digest").textContent = demo.twoApprovals.candidateWasmSha256;
   $("workspace-tx").href = $("previous-receipt").href;
   const stages = [...document.querySelectorAll("[data-release-stage]")];
   const panels = [...document.querySelectorAll("[data-release-panel]")];

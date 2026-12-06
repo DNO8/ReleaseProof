@@ -57,7 +57,7 @@
 <div data-release-panel="blocked" hidden>
 <div class="terminal-log"><code data-es="Simular actualización con 1 de 2 firmas">Simulate upgrade with 1 of 2 signatures</code><span class="terminal-result" data-es="Bloqueado · no se envió la actualización">Blocked · upgrade not submitted</span></div>
 <h2 data-es="El mantenedor espera al revisor">Maintainer waits for the reviewer</h2>
-<p data-es="El mantenedor ya firmó. El revisor recibe la propuesta y comprueba la red, el contrato y el hash exacto. Hasta que firme, la v1 sigue activa.">The maintainer has signed. The reviewer gets the proposal and checks the network, contract and exact hash. Until they sign, v1 stays live.</p>
+<p data-es="El mantenedor ya firmó. Hasta que firme el revisor, la v1 sigue activa.">The maintainer has signed. Until the reviewer signs, v1 stays live.</p>
 <ol class="workspace-handoff">
 <li><strong data-es="Mantenedor">Maintainer</strong><span class="state-chip ok" data-es="Firmó">Signed</span></li>
 <li><strong data-es="Revisor">Reviewer</strong><span class="state-chip hold" data-es="Firma pendiente">Signature pending</span></li>
@@ -67,10 +67,34 @@
 <dt data-es="Aprobaciones">Approvals</dt><dd data-es="1 de 2">1 of 2</dd>
 </dl>
 <div class="workspace-notice">
-  <span class="state-chip neutral" data-es="Aviso opcional">Optional notice</span>
-  <p data-es="GitHub avisa al revisor. El revisor abre el enlace y firma con su passkey; Soroban exige las dos firmas.">GitHub notifies the reviewer. They open the link and approve with their passkey; Soroban requires both approvals.</p>
-  <code>notify · @reviewer</code>
-  <small data-es="Ejemplo ilustrado. Esta demo no envía avisos a GitHub.">Illustrated example. This demo does not send GitHub notifications.</small>
+  <div class="notice-inbox">
+    <span class="notice-channel">
+      <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.5h3l1.2 2h3.6l1.2-2h3M2 8.5 4 3h8l2 5.5V13H2z"/></svg>
+      <span data-es="Bandeja de GitHub">GitHub inbox</span>
+    </span>
+    <span class="notice-simulation" data-es="Simulación">Simulation</span>
+  </div>
+  <div class="notice-message">
+    <div class="notice-meta"><span><i class="notice-unread" aria-hidden="true"></i><code>payments-team/contracts</code></span><span data-es="Ahora mismo">Just now</span></div>
+    <strong data-es="Revisión solicitada: contrato de pagos v2">Review requested: payments contract v2</strong>
+    <p data-es="El mantenedor te mencionó en un issue. Revisa el WASM candidato antes de autorizar la actualización.">The maintainer mentioned you in an issue. Review the candidate WASM before authorizing the upgrade.</p>
+    <details class="notice-preview">
+      <summary>
+        <span class="notice-open" data-es="Abrir propuesta">Open proposal</span>
+        <span class="notice-close" data-es="Cerrar propuesta">Close proposal</span>
+        <span class="notice-arrow" aria-hidden="true">↓</span>
+      </summary>
+      <div class="notice-proposal">
+        <strong data-es="Vista del revisor en ReleaseProof">Reviewer view in ReleaseProof</strong>
+        <dl class="workspace-readout">
+          <dt data-es="Red">Network</dt><dd>Stellar Testnet</dd>
+          <dt data-es="Contrato">Contract</dt><dd><code id="notice-contract"></code></dd>
+          <dt data-es="Hash candidato">Candidate hash</dt><dd><code id="notice-digest"></code></dd>
+        </dl>
+        <p data-es="En un equipo real, aquí el revisor aprobaría con su passkey. Este ejemplo no envía avisos ni solicita firmas.">In a real team, the reviewer would approve here with their passkey. This example sends no notifications and requests no signatures.</p>
+      </div>
+    </details>
+  </div>
 </div>
 </div>
 <div data-release-panel="verified" hidden>
