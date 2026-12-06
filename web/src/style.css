@@ -60,3 +60,10 @@ body{container-type:inline-size}
 @media(max-width:880px){.hero-heatwave::after{background:linear-gradient(0deg,var(--bg),transparent 14%,#1011129c 55%,#101112c4 86%,#101112a8)}}
 
 .site-nav .language-control select{background:#181a1d99}
+
+/* Static grain on surfaces, behind the content. Inputs and action colors stay solid. */
+:root{--film-grain:url('/textures/film-grain.png')}
+body,.demo-content section{background-image:var(--film-grain)}
+/* Preserve the original Heatwave composition and avoid stacking two grains. */
+.hero-heatwave{background-color:var(--bg)}
+@media(forced-colors:active){:root{--film-grain:none}}
