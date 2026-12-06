@@ -1,3 +1,4 @@
+import { setCopy, translate } from "./i18n.js";
 import "./style.css";
 import { createHosted, showEvidence, CANDIDATE } from "./hosted.js";
 import { PasskeyKit, PasskeySigner } from "passkey-kit";
@@ -30,8 +31,8 @@ if (hosted) {
     $("evidence").hidden = false;
     $("evidence").focus({preventScroll:true});
   });
-  $("proposal-help").textContent = "La demo crea un contrato de prueba con los dos roles. Los dos aprobarán el mismo archivo de la versión 2.";
-  $("prepare").textContent = "Preparar el cambio de v1 a v2";
+  setCopy($("proposal-help"), "La demo crea un contrato de prueba con los dos roles. Los dos aprobarán el mismo archivo de la versión 2.");
+  setCopy($("prepare"), "Preparar el cambio de v1 a v2");
   $("hash").value = CANDIDATE;
   action("fund", async () => {
     status("Solicitando XLM de prueba a Friendbot…");
@@ -52,11 +53,11 @@ if (hosted) {
 function showFundingReady() {
   funded = true;
   for (const id of ["check-funds","fund-help","fund-manual"]) $(id).hidden = true;
-  $("fund").textContent = "Fondos de prueba listos";
+  setCopy($("fund"), "Fondos de prueba listos");
   status("Fondos listos. Ahora crea las dos passkeys de prueba.");
 }
-function status(message, error = false) {
-  $("status").textContent = message;
+function status(message, error = false, params) {
+  setCopy($("status"), message, params);
   $("status").dataset.error = String(error);
 }
 function reset() {
@@ -65,8 +66,8 @@ function reset() {
   refusalChecked = false;
   $("proposal-version").hidden = true;
   $("summary").hidden = true;
-  $("statement").textContent = "";
-  $("tx").replaceChildren();
+  setCopy($("statement"), "");
+  setCopy($("tx"), "");
   render();
 }
 function count() { return proposal?.signed.size ?? 0; }
@@ -79,7 +80,7 @@ function render() {
   }
   $("target").disabled = $("hash").disabled = busy;
   if (hosted) $("fund").disabled = $("check-funds").disabled = busy || funded;
-  $("count").textContent = (upgraded ? 2 : count()) + " de 2 aprobaciones.";
+  setCopy($("count"), "{count} de 2 aprobaciones.", {count:upgraded ? 2 : count()});
   $("verify-incomplete").disabled = busy || upgraded || count() !== 1;
   $("submit").disabled = busy || upgraded || count() !== 2;
 }
@@ -87,7 +88,14 @@ function action(id, fn) {
   $(id).addEventListener("click", async () => {
     if (busy) return;
     busy = true; status("Procesando…"); render();
-    try { await fn(); } catch(error) { status(error instanceof Error ? error.message : "No se pudo completar.", true); }
+    try { await fn(); } catch(error) {
+      const message = error?.name === "NotAllowedError"
+        ? "Cancelaste o no pudiste completar la solicitud de passkey. Puedes reintentar."
+        : error?.name === "NotSupportedError"
+          ? "Este navegador no puede completar la solicitud de passkey. Prueba en Chrome, Edge o Safari actualizados."
+          : error instanceof Error ? error.message : "No se pudo completar.";
+      status(message,true);
+    }
     finally { busy = false; render(); }
   });
 }
@@ -138,25 +146,25 @@ function withAuth(tx, entries) {
 for (const role of Object.keys(roles)) {
   const roleStorageKey = "releaseproof.testnet.v1." + role;
   const savedCredential = hosted ? null : sessionStorage.getItem(roleStorageKey);
-  if (savedCredential) $(role).textContent = "Reconectar con passkey";
+  if (savedCredential) setCopy($(role), "Reconectar con passkey");
   action(role, async () => {
     const wallet = wallets[role];
     if (!window.isSecureContext) throw new Error("Las passkeys requieren HTTPS o localhost.");
     await source(); // fail cleanly before prompting when the relayer is off
     if (savedCredential) {
-      status("Confirma la passkey de " + roles[role] + ".");
+      status("Confirma la passkey de {role}.", false, {role:roles[role]});
       const connected = await wallet.kit.connectWallet({keyId:savedCredential});
       const other = wallets[role === "maintainer" ? "reviewer" : "maintainer"];
       if (other.address === connected.contractId || other.keyId === connected.keyIdBase64) throw new Error("La credencial ya está conectada al otro rol.");
       wallet.address = connected.contractId;
       wallet.keyId = connected.keyIdBase64;
-      $(role + "-state").textContent = hosted ? "Rol listo. Todavía no ha aprobado." : wallet.address;
-      $(role).textContent = "Billetera conectada";
-      status("Billetera de " + roles[role] + " conectada.");
+      setCopy($(role + "-state"), hosted ? "Rol listo. Todavía no ha aprobado." : wallet.address);
+      setCopy($(role), "Billetera conectada");
+      status("Billetera de {role} conectada.", false, {role:roles[role]});
       return;
     }
-    status("Creando una passkey de prueba para " + roles[role] + "…");
-    const label = roles[role] + " · " + crypto.randomUUID().slice(0,8);
+    status("Creando una passkey de prueba para {role}…", false, {role:roles[role]});
+    const label = translate(roles[role]) + " · " + crypto.randomUUID().slice(0,8);
     const {kit} = wallet;
     const created = await kit.createWallet("ReleaseProof Testnet",label,{authenticatorSelection:{residentKey:"required",userVerification:"required"}});
     const other = wallets[role === "maintainer" ? "reviewer" : "maintainer"];
@@ -169,9 +177,9 @@ for (const role of Object.keys(roles)) {
     wallet.address = connected.contractId;
     wallet.keyId = connected.keyIdBase64;
     if (!hosted) sessionStorage.setItem(roleStorageKey,wallet.keyId);
-    $(role + "-state").textContent = hosted ? "Rol listo. Todavía no ha aprobado." : wallet.address;
-    $(role).textContent = "Billetera conectada";
-    status("Billetera de " + roles[role] + " confirmada. Es una cuenta de prueba.");
+    setCopy($(role + "-state"), hosted ? "Rol listo. Todavía no ha aprobado." : wallet.address);
+    setCopy($(role), "Billetera conectada");
+    status("Billetera de {role} confirmada. Es una cuenta de prueba.", false, {role:roles[role]});
   });
   action("approve-" + role, async () => {
     const wallet = wallets[role];
@@ -181,13 +189,13 @@ for (const role of Object.keys(roles)) {
     checkAuthorizationScope(proposal.entries,target,hash,nonce,expected);
     const entry = proposal.entries.find(x => credentialAddress(x) === wallet.address);
     const fresh = xdr.SorobanAuthorizationEntry.fromXDR(entry.toXDR());
-    status("Confirma solo este contrato y este hash con la passkey de " + roles[role] + ".");
+    status("Confirma solo este contrato y este hash con la passkey de {role}.", false, {role:roles[role]});
     const signed = await wallet.kit.signAuthEntry(fresh,new PasskeySigner(wallet.keyId),{expiration:proposal.expiry});
     if (credentialAddress(signed) !== wallet.address) throw new Error("Se obtuvo otra billetera; no se anexó la firma.");
     proposal.signed.set(wallet.address,signed);
-    status("Aprobación de " + roles[role] + " registrada. Todavía no se ha actualizado el contrato.");
-    if (hosted && count() === 1) $("approval-help").textContent = "Ahora comprueba el bloqueo con una sola aprobación. Este paso no envía una transacción.";
-    if (hosted && count() === 2) $("approval-help").textContent = "Los dos roles aprobaron el mismo archivo. Ejecuta cuando quieras enviarlo a Testnet.";
+    status("Aprobación de {role} registrada. Todavía no se ha actualizado el contrato.", false, {role:roles[role]});
+    if (hosted && count() === 1) setCopy($("approval-help"), "Ahora comprueba el bloqueo con una sola aprobación. Este paso no envía una transacción.");
+    if (hosted && count() === 2) setCopy($("approval-help"), "Los dos roles aprobaron el mismo archivo. Ejecuta cuando quieras enviarlo a Testnet.");
   });
 }
 for (const id of ["target","hash"]) $(id).addEventListener("input",reset);
@@ -222,12 +230,12 @@ action("prepare",async () => {
   $("target-display").textContent = target;
   $("hash-display").textContent = hash;
   $("nonce-display").textContent = String(nonce);
-  $("statement").textContent = "Digest de la propuesta: " + Array.from(statement,x => x.toString(16).padStart(2,"0")).join("");
+  setCopy($("statement"), "Digest de la propuesta: {digest}", {digest:Array.from(statement,x => x.toString(16).padStart(2,"0")).join("")});
   $("summary").hidden = false;
   if (hosted) {
-    $("proposal-version").textContent = "Contrato en v1 · Actualización propuesta: v2";
+    setCopy($("proposal-version"), "Contrato en v1 · Actualización propuesta: v2");
     $("proposal-version").hidden = false;
-    $("approval-help").textContent = "Primero aprueba como mantenedor. Con una sola aprobación puedes comprobar el bloqueo.";
+    setCopy($("approval-help"), "Primero aprueba como mantenedor. Con una sola aprobación puedes comprobar el bloqueo.");
   }
   status("Propuesta revisable. Las firmas tienen una vigencia corta; si expiran, prepara otra vez.");
 });
@@ -252,9 +260,9 @@ action("verify-incomplete",async () => {
   if (hosted && unchangedVersion !== currentVersion) throw new Error("Cambió la versión del contrato. Prepara la propuesta de nuevo.");
   refusalChecked = true;
   status("Bloqueo comprobado: faltaba la segunda aprobación.");
-  $("tx").textContent = hosted ? "1 de 2 aprobaciones. Soroban rechazó la simulación. El contrato sigue en v1 y no se envió una transacción de actualización." :
-    "Soroban rechazó la simulación. El número de propuesta sigue igual y no se envió una transacción.";
-  if (hosted) $("approval-help").textContent = "Ahora aprueba la misma propuesta como revisor.";
+  setCopy($("tx"), hosted ? "1 de 2 aprobaciones. Soroban rechazó la simulación. El contrato sigue en v1 y no se envió una transacción de actualización." :
+    "Soroban rechazó la simulación. El número de propuesta sigue igual y no se envió una transacción.");
+  if (hosted) setCopy($("approval-help"), "Ahora aprueba la misma propuesta como revisor.");
 });
 action("submit",async () => {
   if (count() !== 2) throw new Error("La ejecución exige dos firmas.");
@@ -271,7 +279,7 @@ action("submit",async () => {
   $("receipt-contract").textContent = target;
   $("receipt-hash").textContent = hash;
   $("receipt-link").href = "https://stellar.expert/explorer/testnet/tx/" + receipt.hash;
-  $("receipt-summary").textContent = "2 de 2 aprobaciones · Transacción confirmada. Verificando el estado del contrato…";
+  setCopy($("receipt-summary"), "2 de 2 aprobaciones · Transacción confirmada. Verificando el estado del contrato…");
   $("receipt").hidden = false;
   $("receipt").focus();
   try {
@@ -284,11 +292,11 @@ action("submit",async () => {
     const installed = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",code)),x=>x.toString(16).padStart(2,"0")).join("");
     const verified = isNonce === nonce + 1n && installed === hash && (!hosted || version === 2);
     if (!verified) throw new Error("El estado leído no coincide con la propuesta.");
-    $("receipt-summary").textContent = hosted ? `2 de 2 aprobaciones · v${currentVersion} → v${version} · Archivo aprobado e instalado: verificado.` :
-      "2 de 2 aprobaciones · Archivo aprobado e instalado: verificado.";
+    setCopy($("receipt-summary"), hosted ? "2 de 2 aprobaciones · v{before} → v{after} · Archivo aprobado e instalado: verificado." :
+      "2 de 2 aprobaciones · Archivo aprobado e instalado: verificado.", {before:currentVersion,after:version});
     status("Actualización confirmada: Soroban instaló exactamente el archivo aprobado.");
   } catch {
-    $("receipt-summary").textContent = "2 de 2 aprobaciones · Transacción confirmada. No se pudo verificar que el archivo siga instalado. Consulta el explorador.";
+    setCopy($("receipt-summary"), "2 de 2 aprobaciones · Transacción confirmada. No se pudo verificar que el archivo siga instalado. Consulta el explorador.");
     status("Se confirmó la transacción, pero falta verificar el estado del contrato.",true);
   }
 });

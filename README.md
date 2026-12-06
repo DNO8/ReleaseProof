@@ -9,12 +9,12 @@ ReleaseProof is a Stellar builder tool for teams that maintain upgradeable smart
 
 ## Try it
 
-Choose **Ver prueba sin configurar** for a read-only summary and the explorer receipt from a previous run, or **Probar con mis passkeys** to run it yourself.
+The demo opens in English. Choose **Español** in the language selector, or use the [Spanish link](https://releaseproof-stellar.vercel.app/?lang=es). Choose **See a verified run** for a read-only summary and the explorer receipt from a previous run, or **Try with my own passkeys** to run it yourself.
 
-1. Select **Iniciar prueba**. Friendbot supplies test XLM for the temporary account. Keep the tab open: the fee key exists only in that page's memory.
+1. Select **Start demo**. Friendbot supplies test XLM for the temporary account. Keep the tab open: the fee key exists only in that page's memory.
 2. Create two distinct passkeys, one for the maintainer and one for the reviewer. Creating a passkey does not approve an update. Prepare the v1-to-v2 proposal to deploy your test contract.
-3. Approve as the maintainer and select **Comprobar bloqueo con una aprobación**. Soroban refuses the simulation, the contract stays in v1, and no upgrade transaction is sent.
-4. Approve as the reviewer and select **Ejecutar con dos aprobaciones**. The receipt keeps both approvals, the observed version change, the verified WASM and the explorer link together.
+3. Approve as the maintainer and select **Check what happens with one approval**. Soroban refuses the simulation, the contract stays in v1, and no upgrade transaction is sent.
+4. Approve as the reviewer and select **Run upgrade with two approvals**. The receipt keeps both approvals, the observed version change, the verified WASM and the explorer link together.
 
 > [!IMPORTANT]
 > **Testnet and local ZK are separate results.** The hosted flow makes both smart-wallet approvals visible on Stellar Testnet. The private flow verified actual two-passkey approvals with a real ZK proof and changed the WASM in a **local Soroban VM**; it is not deployed or runnable from the public demo. Two test credentials are not proof that two people independently reviewed the code.

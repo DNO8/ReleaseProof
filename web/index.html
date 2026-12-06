@@ -1,68 +1,70 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>ReleaseProof · Despliega solo lo aprobado</title>
+<title data-es="ReleaseProof · Despliega solo lo aprobado">ReleaseProof · Deploy only what was approved</title>
 </head>
 <body>
 <main>
 <header>
+<div class="language-control"><label class="sr-only" for="language" data-es="Idioma">Language</label>
+<select id="language"><option value="en">English</option><option value="es" lang="es">Español</option></select></div>
 <p class="ki">RELEASEPROOF · STELLAR TESTNET</p>
-<h1>Que se despliegue solo lo que se aprobó.</h1>
-<p class="lead">Tu equipo revisó la versión 2 en GitHub. ¿Cómo compruebas que se instaló esa misma versión? ReleaseProof vincula dos aprobaciones al archivo compilado exacto. Sin ambas, Soroban no actualiza el contrato.</p>
-<nav id="hero-actions" class="links" aria-label="Recorridos de la demo" hidden><a id="show-proof" class="cta" href="#evidence">Ver prueba sin configurar</a><a class="cta secondary" href="#hosted-fund">Probar con mis passkeys</a></nav>
+<h1 data-es="Que se despliegue solo lo que se aprobó.">Deploy only what was approved.</h1>
+<p class="lead" data-es="Tu equipo revisó la versión 2 en GitHub. ¿Cómo compruebas que se instaló esa misma versión? ReleaseProof vincula dos aprobaciones al archivo compilado exacto. Sin ambas, Soroban no actualiza el contrato.">Your team reviewed version 2 on GitHub. How do you know that&#x27;s what actually went live? ReleaseProof binds two approvals to the exact compiled file. Without both, Soroban won&#x27;t upgrade the contract.</p>
+<nav id="hero-actions" class="links" aria-label="Demo options" data-aria-es="Recorridos de la demo" hidden><a id="show-proof" class="cta" href="#evidence" data-es="Ver prueba sin configurar">See a verified run</a><a class="cta secondary" href="#hosted-fund" data-es="Probar con mis passkeys">Try with my own passkeys</a></nav>
 </header>
 <section id="evidence" tabindex="-1" hidden>
-<p class="ki">RESULTADO DE UNA PRUEBA ANTERIOR</p>
-<h2>Una aprobación no basta</h2>
+<p class="ki" data-es="RESULTADO DE UNA PRUEBA ANTERIOR">RESULT FROM A PREVIOUS RUN</p>
+<h2 data-es="Una aprobación no basta">One approval isn&#x27;t enough</h2>
 <ol class="proof-steps">
-<li><strong>Propuesta:</strong> actualizar el mismo contrato de v1 a v2.</li>
-<li><strong>1 de 2:</strong> Soroban rechazó la simulación. El contrato siguió en v1 y no se envió una transacción.</li>
-<li><strong>2 de 2:</strong> Testnet confirmó la actualización y se verificó que el archivo instalado coincide con el aprobado.</li>
+<li><strong data-es="Propuesta:">Proposal:</strong> <span data-es="actualizar el mismo contrato de v1 a v2.">upgrade the same contract from v1 to v2.</span></li>
+<li><strong data-es="1 de 2:">1 of 2:</strong> <span data-es="Soroban rechazó la simulación. El contrato siguió en v1 y no se envió una transacción.">Soroban rejected the simulation. The contract stayed on v1, and no upgrade transaction was sent.</span></li>
+<li><strong data-es="2 de 2:">2 of 2:</strong> <span data-es="Testnet confirmó la actualización y se verificó que el archivo instalado coincide con el aprobado.">Testnet confirmed the upgrade. The installed file matched the approved file.</span></li>
 </ol>
-<nav class="links" aria-label="Comprobantes de la prueba anterior"><a id="previous-receipt" target="_blank" rel="noopener noreferrer">Ver transacción de esta prueba ↗</a><a id="previous-contract" target="_blank" rel="noopener noreferrer">Ver contrato ↗</a></nav>
-<details><summary>Huella del archivo y prueba ZK local</summary>
-<p>Caatinga compiló el archivo instalado. SHA-256: <code id="build-digest"></code>.</p><p id="private-result"></p></details>
+<nav class="links" aria-label="Evidence from the previous run" data-aria-es="Comprobantes de la prueba anterior"><a id="previous-receipt" target="_blank" rel="noopener noreferrer" data-es="Ver transacción de esta prueba ↗">View this transaction ↗</a><a id="previous-contract" target="_blank" rel="noopener noreferrer" data-es="Ver contrato ↗">View contract ↗</a></nav>
+<details><summary data-es="Huella del archivo y prueba ZK local">File fingerprint and local ZK test</summary>
+<p><span data-es="Caatinga compiló el archivo instalado. SHA-256:">Caatinga built the installed file. SHA-256:</span> <code id="build-digest"></code>.</p><p id="private-result"></p></details>
 </section>
 <section id="hosted-fund" tabindex="-1" hidden>
-<p class="ki">PRUEBA INTERACTIVA</p>
-<h2>Actualiza un contrato de v1 a v2</h2>
-<p>No necesitas una billetera personal ni fondos reales. La demo prepara una cuenta temporal con XLM de prueba para pagar las comisiones. Mantén esta pestaña abierta: la cuenta no se recupera al recargar.</p>
-<div class="row"><button id="fund">Iniciar prueba</button><button id="check-funds" class="secondary" hidden>Comprobar saldo de prueba</button></div>
-<p id="fund-help" hidden>Si los fondos no llegan, abre el faucet oficial y luego comprueba el saldo.</p>
-<small id="payer-address" hidden></small><a id="fund-manual" target="_blank" rel="noopener noreferrer" hidden>Abrir faucet oficial ↗</a>
+<p class="ki" data-es="PRUEBA INTERACTIVA">INTERACTIVE DEMO</p>
+<h2 data-es="Actualiza un contrato de v1 a v2">Upgrade a contract from v1 to v2</h2>
+<p data-es="No necesitas una billetera personal ni fondos reales. La demo prepara una cuenta temporal con XLM de prueba para pagar las comisiones. Mantén esta pestaña abierta: la cuenta no se recupera al recargar.">No personal wallet or real funds needed. The demo creates a temporary account with test XLM to cover fees. Keep this tab open: refreshing discards the temporary account.</p>
+<div class="row"><button id="fund" data-es="Iniciar prueba">Start demo</button><button id="check-funds" class="secondary" hidden data-es="Comprobar saldo de prueba">Check test balance</button></div>
+<p id="fund-help" hidden data-es="Si los fondos no llegan, abre el faucet oficial y luego comprueba el saldo.">If the funds don&#x27;t arrive, open the official faucet, then check the test balance.</p>
+<small id="payer-address" hidden></small><a id="fund-manual" target="_blank" rel="noopener noreferrer" hidden data-es="Abrir faucet oficial ↗">Open official faucet ↗</a>
 </section>
-<section id="role-step"><h2>1. Prepara los dos roles</h2><p id="roles-help">Usa dos credenciales distintas. Crear una passkey prepara el rol; todavía no aprueba la actualización.</p><div class="row">
-<div><h3>Mantenedor</h3><button id="maintainer">Crear passkey del mantenedor</button><small id="maintainer-state">Sin preparar</small></div>
-<div><h3>Revisor</h3><button id="reviewer">Crear passkey del revisor</button><small id="reviewer-state">Sin preparar</small></div>
+<section id="role-step"><h2 data-es="1. Prepara los dos roles">1. Set up both roles</h2><p id="roles-help" data-es="Usa dos credenciales distintas. Crear una passkey prepara el rol; todavía no aprueba la actualización.">Use two separate passkeys. Creating a passkey sets up the role; it does not approve the upgrade.</p><div class="row">
+<div><h3 data-es="Mantenedor">Maintainer</h3><button id="maintainer" data-es="Crear passkey del mantenedor">Create maintainer passkey</button><small id="maintainer-state" data-es="Sin preparar">Not set up</small></div>
+<div><h3 data-es="Revisor">Reviewer</h3><button id="reviewer" data-es="Crear passkey del revisor">Create reviewer passkey</button><small id="reviewer-state" data-es="Sin preparar">Not set up</small></div>
 </div></section>
-<section><h2>2. Revisa la propuesta</h2>
-<p id="proposal-help">Cada rol aprobará el mismo contrato y el mismo archivo compilado.</p>
-<div id="technical-inputs"><label for="target">Contrato ReleaseProof</label><input id="target" autocomplete="off" spellcheck="false" placeholder="C…">
-<label for="hash">SHA-256 del nuevo WASM (64 caracteres hex)</label><input id="hash" autocomplete="off" spellcheck="false"></div>
-<button id="prepare">Preparar actualización</button>
+<section><h2 data-es="2. Revisa la propuesta">2. Review the proposal</h2>
+<p id="proposal-help" data-es="Cada rol aprobará el mismo contrato y el mismo archivo compilado.">Both roles approve the same contract and the same compiled file.</p>
+<div id="technical-inputs"><label for="target"><span data-es="Contrato ReleaseProof">ReleaseProof contract</span></label><input id="target" autocomplete="off" spellcheck="false" placeholder="C…">
+<label for="hash"><span data-es="SHA-256 del nuevo WASM (64 caracteres hex)">SHA-256 of the new WASM (64 hex characters)</span></label><input id="hash" autocomplete="off" spellcheck="false"></div>
+<button id="prepare" data-es="Preparar actualización">Prepare upgrade</button>
 <p id="proposal-version" hidden></p>
-<details id="summary" hidden><summary>Ver contrato y huella del archivo</summary><dl>
-<dt>Contrato</dt><dd id="target-display"></dd><dt>SHA-256 del archivo aprobado</dt><dd id="hash-display"></dd><dt>Número de propuesta (nonce)</dt><dd id="nonce-display"></dd></dl>
+<details id="summary" hidden><summary data-es="Ver contrato y huella del archivo">View contract and file fingerprint</summary><dl>
+<dt data-es="Contrato">Contract</dt><dd id="target-display"></dd><dt data-es="SHA-256 del archivo aprobado">Approved file SHA-256</dt><dd id="hash-display"></dd><dt data-es="Número de propuesta (nonce)">Proposal number (nonce)</dt><dd id="nonce-display"></dd></dl>
 <p id="statement"></p></details>
 </section>
-<section><h2>3. Aprueba y comprueba</h2>
-<p id="approval-help">Aprueba con el primer rol y comprueba qué pasa sin la segunda aprobación. Luego aprueba con el revisor y ejecuta el cambio.</p>
+<section><h2 data-es="3. Aprueba y comprueba">3. Approve and verify</h2>
+<p id="approval-help" data-es="Aprueba con el primer rol y comprueba qué pasa sin la segunda aprobación. Luego aprueba con el revisor y ejecuta el cambio.">Approve as the maintainer and see what happens without the second approval. Then approve as the reviewer and run the upgrade.</p>
 <div class="row">
-<button id="approve-maintainer" disabled>Aprobar como mantenedor</button><button id="approve-reviewer" disabled>Aprobar como revisor</button></div>
-<p id="count" aria-live="polite">0 de 2 aprobaciones.</p>
-<div class="row"><button id="verify-incomplete" disabled>Comprobar bloqueo con una aprobación</button><button id="submit" disabled>Ejecutar con dos aprobaciones</button></div>
-<p id="tx" aria-live="polite"></p><a id="pending-link" target="_blank" rel="noopener noreferrer" hidden>Consultar última transacción enviada ↗</a></section>
+<button id="approve-maintainer" disabled data-es="Aprobar como mantenedor">Approve as maintainer</button><button id="approve-reviewer" disabled data-es="Aprobar como revisor">Approve as reviewer</button></div>
+<p id="count" aria-live="polite" data-es="0 de 2 aprobaciones.">0 of 2 approvals.</p>
+<div class="row"><button id="verify-incomplete" disabled data-es="Comprobar bloqueo con una aprobación">Check what happens with one approval</button><button id="submit" disabled data-es="Ejecutar con dos aprobaciones">Run upgrade with two approvals</button></div>
+<p id="tx" aria-live="polite"></p><a id="pending-link" target="_blank" rel="noopener noreferrer" hidden data-es="Consultar última transacción enviada ↗">View last submitted transaction ↗</a></section>
 <section id="receipt" tabindex="-1" hidden>
-<p class="ki">COMPROBANTE · STELLAR TESTNET</p>
-<h2 id="receipt-title">Actualización confirmada</h2>
+<p class="ki" data-es="COMPROBANTE · STELLAR TESTNET">RECEIPT · STELLAR TESTNET</p>
+<h2 id="receipt-title" data-es="Actualización confirmada">Upgrade confirmed</h2>
 <p id="receipt-summary"></p>
-<a id="receipt-link" target="_blank" rel="noopener noreferrer">Ver esta transacción en Stellar Expert ↗</a>
-<details><summary>Ver los datos de la actualización</summary><dl><dt>Contrato</dt><dd id="receipt-contract"></dd><dt>Huella del archivo aprobado</dt><dd id="receipt-hash"></dd></dl></details>
+<a id="receipt-link" target="_blank" rel="noopener noreferrer" data-es="Ver esta transacción en Stellar Expert ↗">View this transaction on Stellar Expert ↗</a>
+<details><summary data-es="Ver los datos de la actualización">View upgrade details</summary><dl><dt data-es="Contrato">Contract</dt><dd id="receipt-contract"></dd><dt data-es="Huella del archivo aprobado">Approved file fingerprint</dt><dd id="receipt-hash"></dd></dl></details>
 </section>
-<aside>En esta demo de Testnet las billeteras y sus autorizaciones son públicas. La prueba con identidades ocultas (ZK) se verificó en un entorno local; no se ejecuta aquí.</aside>
+<aside data-es="En esta demo de Testnet las billeteras y sus autorizaciones son públicas. La prueba con identidades ocultas (ZK) se verificó en un entorno local; no se ejecuta aquí.">Wallets and their approvals are public in this Testnet demo. The private approval flow using zero-knowledge proofs was verified locally and does not run here.</aside>
 <div class="statusbar"><p id="status" role="status" aria-live="polite"></p></div>
 </main>
 <script type="module" src="/src/main.js"></script>

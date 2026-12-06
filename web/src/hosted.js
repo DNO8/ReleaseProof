@@ -1,3 +1,4 @@
+import { setCopy } from "./i18n.js";
 import { Address, Keypair, Networks, Operation, TransactionBuilder, scValToNative, xdr } from "@stellar/stellar-sdk";
 import { Api, assembleTransaction } from "@stellar/stellar-sdk/rpc";
 import { Buffer } from "buffer";
@@ -15,7 +16,7 @@ export function showEvidence() {
   $("previous-receipt").href = "https://stellar.expert/explorer/testnet/tx/" + demo.twoApprovals.transaction;
   $("previous-contract").href = "https://stellar.expert/explorer/testnet/contract/" + demo.twoApprovals.contract;
   $("build-digest").textContent = CANDIDATE;
-  $("private-result").textContent = `Soroban local verificó una prueba ZK de ${privateEvidence.proof_bytes} bytes y actualizó el contrato de v1 a v2. Rechazó cambiar el WASM y reutilizar la prueba. Este recorrido todavía no está disponible en Testnet.`;
+  setCopy($("private-result"), "Soroban local verificó una prueba ZK de {bytes} bytes y actualizó el contrato de v1 a v2. Rechazó cambiar el WASM y reutilizar la prueba. Este recorrido todavía no está disponible en Testnet.", {bytes:privateEvidence.proof_bytes});
 }
 
 export function createHosted(rpc) {
