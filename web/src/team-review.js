@@ -4,7 +4,7 @@ import { IndexedDBStorage } from "passkey-kit/storage";
 import { Contract, Networks, TransactionBuilder, scValToNative, xdr } from "@stellar/stellar-sdk";
 import { Api } from "@stellar/stellar-sdk/rpc";
 import { TESTNET_RPC, WALLET_WASM, checkAuthorizationScope, upgradeParams } from "./scope.js";
-import { TEAM_PROFILE, STELLAR_NETWORK, guardEntry, parseBlob, roleEntry, round, teamLedgerSequence } from "./team-protocol.js";
+import { TEAM_PROFILE, STELLAR_NETWORK, directWasm, guardEntry, parseBlob, roleEntry, round, teamLedgerSequence } from "./team-protocol.js";
 import publicEvidence from "../evidence/testnet-public.json";
 
 const $=id=>document.getElementById(id);
@@ -14,6 +14,8 @@ const name=role=>role==="maintainer"?"Maintainer":"Reviewer";
 const status=(message,error=false)=>{$("team-status").textContent=message;$("team-status").dataset.error=String(error);};
 const storageKey=role=>"releaseproof.team.1."+role;
 const originRound=location.hash.slice(1);
+// A fresh round uses a new fragment on the same origin. Clear the prior approval UI.
+window.addEventListener("hashchange",()=>location.reload());
 let p, pendingOutput;
 function show(obj){
   pendingOutput=JSON.stringify({...env,...obj},null,2);
@@ -41,10 +43,17 @@ async function enforceFreshness(){
 async function validateOnChain(){
   if((await kit.rpc.getNetwork()).passphrase!==Networks.TESTNET)throw new Error("Unable to verify Stellar Testnet.");
   await enforceFreshness();
-  const code=await kit.rpc.getContractWasmByContractId(p.target);
+  const code=await directWasm(kit.rpc,p.target);
   const asHex=b=>Array.from(new Uint8Array(b),n=>n.toString(16).padStart(2,"0")).join("");
-  if(asHex(await crypto.subtle.digest("SHA-256",code))!==publicEvidence.baseHash)throw new Error("The target is not the expected v1 pilot contract.");
-  if(p.hash!==publicEvidence.candidateHash)throw new Error("This pilot uses only the reviewed v2 build.");
+  const liveHash=asHex(await crypto.subtle.digest("SHA-256",code));
+  if (p.mode==="pinned") {
+    if(liveHash!==publicEvidence.baseHash || p.hash!==publicEvidence.candidateHash)throw new Error("This pilot requires the expected v1 contract and reviewed v2 build.");
+  } else {
+    if(liveHash!==p.activeHash)throw new Error("The live WASM changed since the proposal was prepared.");
+    const candidate=await kit.rpc.getContractWasmByHash(p.hash,"hex");
+    if(asHex(await crypto.subtle.digest("SHA-256",candidate))!==p.hash)throw new Error("Uploaded candidate does not match this proposal.");
+  }
+  $("review-active").textContent=liveHash;
   const payer=await kit.rpc.getAccount(p.source);
   const build=(method,args=[])=>new TransactionBuilder(payer,{networkPassphrase:Networks.TESTNET,fee:"100"})
     .addOperation(new Contract(p.target).call(method,...args)).setTimeout(65).build();
@@ -65,7 +74,7 @@ if(originRound){
   try{
     const payload=parseBlob(decodeURIComponent(originRound));
     p=round(payload);
-    $("signing-name").textContent=name(p.role)+" · Approve v2";
+    $("signing-name").textContent=name(p.role)+" · Review upgrade";
     $("review-target").textContent=p.target;
     $("review-hash").textContent=p.hash;
     $("review-nonce").textContent=String(p.nonce);

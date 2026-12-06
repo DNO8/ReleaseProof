@@ -1,6 +1,6 @@
 # Team pilot · Stellar Testnet only
 
-This is a separate prototype from the one-browser judge demo. It uses a CLI fee payer, two independently enrolled passkeys, and a static browser signer. No GitHub Actions or public relayer. The bridge is an explicit JSON handoff: each participant sends their response back to the maintainer. Upload/build uses the two checked-in demo WASM files, not arbitrary binaries. This pilot does not retrofit an existing contract.
+This is a separate prototype from the one-browser judge demo. It uses a CLI fee payer, two independently enrolled passkeys, and a static browser signer. No GitHub Actions or public relayer. The bridge is an explicit JSON handoff: each participant sends their response back to the maintainer. The default walkthrough uses two checked-in demo WASMs. The custom mode below accepts a compatible upgrade from your own build. This pilot does not retrofit existing contracts.
 
 ## Run the pilot
 
@@ -50,3 +50,19 @@ node tools/team.mjs notify "$STATE" your-team/private-repo reviewer-login
 Only if the draft looks right, repeat with `--send`. Sending requires GitHub CLI already signed in, a **private** GitHub.com repository with Issues enabled, and a reviewer who can access that repository and the HTTPS signer page. The tool uses the specified login, not the repository owner by default. Prefer a dedicated private repo that will stay private; anyone with access can see proposal metadata. Never post signed JSON, local state, or keys to the issue.
 
 GitHub delivers the request, not the approval. The reviewer opens the link, checks the exact contract and WASM, and signs with their own passkey. The returned JSON still goes privately to the maintainer. If the round expires before both sign, refresh and draft a new notice. If issue creation times out, check the Issues tab before retrying. No Supabase, phone numbers, or GitHub Actions are needed for this pilot.
+
+## Try your own build
+
+Build a candidate that preserves the ReleaseProof interface and both on-chain roles. Use a disposable Testnet instance and independently review both the candidate code and storage compatibility. The CLI checks the interface and exact binary hash; **it does not audit the code, prove its source, or guarantee that the next version keeps the policy**.
+
+```bash
+node tools/team.mjs prepare "$STATE" "$SIGNER_ORIGIN" --wasm ./candidate.wasm
+```
+
+By default the first invocation deploys the template. Add `--contract C…` to use an existing, explicitly selected direct-WASM Testnet contract with `version`, `nonce`, and `upgrade_public` already configured for the two enrolled wallets. Do not use it as a drop-in upgrade for an unrelated contract. Confirm the target and active/candidate hashes through a trusted channel. The HTTPS signer requires both roles to have enrolled on that exact origin. Keep the same origin and contract for subsequent proposals.
+
+After a verified upgrade, run `prepare` again with a different candidate file from the same state. The CLI reuses the target instead of deploying a new instance. Request a fresh approval round. Run `check` with one fresh approval; a permission rejection and unchanged version are the continuity check for the next candidate. `check` only simulates. Use two new approvals if intentionally submitting the next upgrade. The old approval files do not authorize the next proposal.
+
+### Reproduce the custom-WASM test
+
+From `web/`, run `npm test` and `npm run build:hosted`. Serve the build with `python -m http.server 8800 --bind 127.0.0.1 --directory dist`. In a separate terminal with Python Playwright and its Chromium installed, run `python test/team-custom-e2e.py http://localhost:8800`. It creates disposable Testnet accounts, uses two virtual passkeys, appends distinct custom metadata to the fixture binaries, verifies the first upgrade, then simulates the next proposal with a single fresh approval. This may consume test network resources; it does not use Mainnet, publish issues or demonstrate two human participants.

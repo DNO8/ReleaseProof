@@ -1,10 +1,12 @@
 import { randomBytes, createHash } from "node:crypto";
 import { readFileSync, writeFileSync, lstatSync } from "node:fs";
 import { Address, Contract, Keypair, Networks, Operation, TransactionBuilder, scValToNative, xdr } from "@stellar/stellar-sdk";
+import { Spec } from "@stellar/stellar-sdk/contract";
 import { Api, assembleTransaction, Server } from "@stellar/stellar-sdk/rpc";
 import { TESTNET_RPC, WALLET_WASM, upgradeParams, checkAuthorizationScope, checkContract } from "../src/scope.js";
-import { TEAM_PROFILE, STELLAR_NETWORK, guardEntry, parseBlob, roleEntry, round, teamLedgerSequence } from "../src/team-protocol.js";
+import { TEAM_PROFILE, STELLAR_NETWORK, directWasm, guardEntry, parseBlob, roleEntry, round, teamLedgerSequence } from "../src/team-protocol.js";
 
+import { checkCompatibleSpec, wasmArtifact } from "./artifact.mjs";
 import { draftNotice, sendNotice } from "./github-notice.mjs";
 
 const [cmd,file,...args] = process.argv.slice(2);
@@ -74,26 +76,28 @@ function installOp(entries) {
   const fn=raw.body().invokeHostFunctionOp().hostFunction();
   return Operation.invokeHostFunction({func:fn,auth:entries});
 }
-async function upload(name,expected){
+async function upload(wasm,expected){
   const bytes=Buffer.from(expected,"hex");
   let present;
   try {present=await rpc.getContractWasmByHash(bytes);} catch {}
   if(present && digest(present)===expected) return;
-  await send(Operation.uploadContractWasm({wasm:code(name)}));
+  await send(Operation.uploadContractWasm({wasm}));
+  if(digest(await rpc.getContractWasmByHash(bytes))!==expected)throw new Error("Uploaded WASM did not match the local hash.");
 }
 async function newRound(){
   if(!state.proposal) throw new Error("Prepare the proposal first.");
-  if(String(await read(state.proposal.target,"nonce"))!==state.proposal.nonce || digest(await rpc.getContractWasmByContractId(state.proposal.target))!==BASE) throw new Error("Proposal is no longer current.");
+  if(String(await read(state.proposal.target,"nonce"))!==state.proposal.nonce || digest(await directWasm(rpc,state.proposal.target))!==(state.proposal.activeHash??BASE)) throw new Error("Proposal is no longer current.");
   const sim=await rpc.simulateTransaction(await tx(installOp([])),undefined,"record",true);
   const entries=result(sim).auth;
-  checkAuthorizationScope(entries,state.proposal.target,CANDIDATE,BigInt(state.proposal.nonce),state.proposal.roles);
+  checkAuthorizationScope(entries,state.proposal.target,state.proposal.hash,BigInt(state.proposal.nonce),state.proposal.roles);
   const seq=Number(sim.latestLedger);
   if(!Number.isSafeInteger(seq)||seq<1||seq>0xffffffff-48) throw new Error("No valid Testnet ledger sequence.");
   state.round={...env,...state.proposal,kind:"signing-round",source:payer.publicKey(),entries:entries.map(x=>x.toXDR("base64")),expiry:seq+48};
+  delete state.receipt;
   save();
   const origin=state.proposal.origin;
   const link=role=>origin+"/review.html#"+encodeURIComponent(JSON.stringify({...state.round,role}));
-  out({target:state.proposal.target,hash:CANDIDATE,expiryLedger:state.round.expiry,maintainer:link("maintainer"),reviewer:link("reviewer")});
+  out({target:state.proposal.target,hash:state.proposal.hash,activeHash:state.proposal.activeHash??BASE,nonce:state.proposal.nonce,expiryLedger:state.round.expiry,maintainer:link("maintainer"),reviewer:link("reviewer")});
 }
 function importApproval(path){
   const value=parseBlob(readFileSync(path,"utf8"));
@@ -155,39 +159,58 @@ try {
     state.walletReceipts??={};state.walletReceipts[role]=response.hash;save();
     out({role,address:expected,receipt:url(response.hash)});
   } else if(cmd==="prepare"){
-    if(state.proposal || !state.wallets.maintainer || !state.wallets.reviewer)throw new Error("Enroll both wallets exactly once before preparing.");
+    if (!state.wallets.maintainer || !state.wallets.reviewer || state.pending ||
+        (state.proposal && !state.receipt)) throw new Error("Enroll both wallets and finish any pending proposal first.");
     const u=new URL(args[0]);
     if((u.protocol!=="https:" && !(u.protocol==="http:" && ["localhost","127.0.0.1"].includes(u.hostname)))||u.href!==u.origin+"/")throw new Error("Provide the signer page origin only (HTTPS, or localhost for tests).");
-    await upload("base",BASE);await upload("candidate",CANDIDATE);
-    const policy=xdr.ScVal.scvVec([xdr.ScVal.scvSymbol("Public"),xdr.ScVal.scvMap(Object.entries(state.wallets).sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=>new xdr.ScMapEntry({key:xdr.ScVal.scvSymbol(k),val:new Address(v).toScVal()})))]);
-    const deployed=await send(Operation.createCustomContract({address:new Address(payer.publicKey()),wasmHash:Buffer.from(BASE,"hex"),salt:randomBytes(32),constructorArgs:[policy]}),50000000n,"record");
-    const target=checkContract(scValToNative(deployed.ret));
-    state.proposal={target,hash:CANDIDATE,nonce:String(await read(target,"nonce")),roles:[state.wallets.maintainer,state.wallets.reviewer],walletReceipts:state.walletReceipts,origin:u.origin,initialTx:deployed.hash};
-    save();
+    const custom=args.length>1;
+    if (custom && (![3,5].includes(args.length) || args[1]!=="--wasm" || (args.length===5 && args[3]!=="--contract"))) {
+      throw new Error("Usage: prepare STATE ORIGIN [--wasm FILE [--contract ADDRESS]]");
+    }
+    if (state.receipt && (!custom || u.origin!==state.proposal.origin ||
+        (args[4] && args[4]!==state.proposal.target))) throw new Error("For a subsequent upgrade, use --wasm, the same origin and the same contract.");
+    const candidate=custom?wasmArtifact(args[2]):{bytes:code("candidate"),hash:CANDIDATE};
+    if (custom) checkCompatibleSpec(Spec.fromWasm(candidate.bytes),Spec.fromWasm(code("base")));
+    let target=args[4]?checkContract(args[4]):state.receipt?state.proposal.target:null;
+    const activeHash=target?digest(await directWasm(rpc,target)):BASE;
+    if (activeHash===candidate.hash) throw new Error("Candidate already matches the active WASM.");
+    if (state.receipt && activeHash!==state.proposal.hash) throw new Error("The active contract changed after the last verified release.");
+    await upload(candidate.bytes,candidate.hash);
+    let initialTx=state.proposal?.initialTx;
+    if(!target){
+      await upload(code("base"),BASE);
+      const policy=xdr.ScVal.scvVec([xdr.ScVal.scvSymbol("Public"),xdr.ScVal.scvMap(Object.entries(state.wallets).sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=>new xdr.ScMapEntry({key:xdr.ScVal.scvSymbol(k),val:new Address(v).toScVal()})))]);
+      const deployed=await send(Operation.createCustomContract({address:new Address(payer.publicKey()),wasmHash:Buffer.from(BASE,"hex"),salt:randomBytes(32),constructorArgs:[policy]}),50000000n,"record");
+      target=checkContract(scValToNative(deployed.ret));initialTx=deployed.hash;
+    }
+    const nonce=String(await read(target,"nonce"));
+    if(state.receipt && nonce!==String(BigInt(state.proposal.nonce)+1n)) throw new Error("Unexpected contract nonce after the last release.");
+    state.proposal={target,hash:candidate.hash,activeHash,mode:custom?"custom":"pinned",nonce,roles:[state.wallets.maintainer,state.wallets.reviewer],walletReceipts:state.walletReceipts,origin:u.origin,initialTx};
     await newRound();
   } else if(cmd==="refresh"){
+    if (state.receipt || state.pending) throw new Error("No open proposal to refresh.");
     await newRound();
   } else if(cmd==="check"||cmd==="submit"){
     await ensureFresh();
     if (state.receipt) throw new Error("Already upgraded: "+url(state.receipt.hash));
     if (args.length!==(cmd==="check"?1:2))throw new Error("Provide the required number of approval files.");
     const approvals=args.map(importApproval);
-    if(String(await read(state.proposal.target,"nonce"))!==state.proposal.nonce || digest(await rpc.getContractWasmByContractId(state.proposal.target))!==BASE)throw new Error("Proposal is no longer current.");
+    if(String(await read(state.proposal.target,"nonce"))!==state.proposal.nonce || digest(await directWasm(rpc,state.proposal.target))!==(state.proposal.activeHash??BASE))throw new Error("Proposal is no longer current.");
     const op=installOp(approvals);
     if(cmd==="check"){
       const sim=await rpc.simulateTransaction(await tx(op),undefined,"enforce",true);
       if(!Api.isSimulationError(sim)||!/\b(?:Auth|Authorization|Unauthorized)\b|require_auth|not authorized/i.test(sim.error))throw new Error("No conclusive missing-approval rejection. No upgrade submitted.");
       out({result:"Blocked with one approval",version:await read(state.proposal.target,"version"),submitted:false});
     } else {
-      checkAuthorizationScope(approvals,state.proposal.target,CANDIDATE,BigInt(state.proposal.nonce),state.proposal.roles);
+      checkAuthorizationScope(approvals,state.proposal.target,state.proposal.hash,BigInt(state.proposal.nonce),state.proposal.roles);
       await ensureFresh();
       const {hash,ledger}=await send(op,5000000n);
       state.receipt={hash,ledger};save();
-      const observed=digest(await rpc.getContractWasmByContractId(state.proposal.target));
+      const observed=digest(await directWasm(rpc,state.proposal.target));
       const version=await read(state.proposal.target,"version");
       const nonce=String(await read(state.proposal.target,"nonce"));
-      if(observed!==CANDIDATE||version!==2||nonce!==String(BigInt(state.proposal.nonce)+1n)) throw new Error("Transaction confirmed but ledger verification did not match: "+url(hash));
-      out({network:STELLAR_NETWORK,address:state.proposal.target,version,nonce,hash,ledger,approvedWasm:CANDIDATE,installedWasm:observed,explorer:url(hash)});
+      if(observed!==state.proposal.hash||(state.proposal.mode!=="custom"&&version!==2)||nonce!==String(BigInt(state.proposal.nonce)+1n)) throw new Error("Transaction confirmed but ledger verification did not match: "+url(hash));
+      out({network:STELLAR_NETWORK,address:state.proposal.target,version,nonce,hash,ledger,approvedWasm:state.proposal.hash,installedWasm:observed,explorer:url(hash)});
     }
   } else throw new Error("Unknown command.");
   }

@@ -15,12 +15,12 @@ export function draftNotice(signing, origin, repo, reviewer) {
   if (host.protocol !== "https:" || host.origin !== origin || /^(localhost|127\.|\[::1\])/.test(host.hostname)) {
     throw new Error("A shared HTTPS signer origin is required for GitHub notices.");
   }
-  const {profile,network,kind,source,target,hash,nonce,roles,entries,expiry,walletReceipts} = signing;
+  const {profile,network,kind,source,target,hash,nonce,roles,entries,expiry,walletReceipts,mode,activeHash} = signing;
   if (![walletReceipts?.maintainer,walletReceipts?.reviewer].every(value=>typeof value==="string"&&hex64.test(value))) {
     throw new Error("Both wallet creation receipts are required.");
   }
   const payload = {profile,network,kind,source,target,hash,nonce,roles,entries,expiry,
-    walletReceipts:{maintainer:walletReceipts.maintainer,reviewer:walletReceipts.reviewer},role:"reviewer"};
+    mode,activeHash,walletReceipts:{maintainer:walletReceipts.maintainer,reviewer:walletReceipts.reviewer},role:"reviewer"};
   const parsed = round(payload);
   for (const entry of parsed.entries) {
     const credentials = entry.credentials();

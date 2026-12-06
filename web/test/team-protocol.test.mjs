@@ -100,3 +100,22 @@ test("the terminal previews a notice without GitHub or Testnet access",()=>{
     rmSync(folder,{recursive:true,force:true});
   }
 });
+
+import {readFileSync} from "node:fs";
+import {Spec} from "@stellar/stellar-sdk/contract";
+import {checkCompatibleSpec, wasmArtifact} from "../tools/artifact.mjs";
+test("accepts a WASM path with the compatible interface and rejects incompatible code",()=>{
+  const base=readFileSync(new URL("../public/wasm/base.wasm", import.meta.url));
+  const path=fileURLToPath(new URL("../public/wasm/candidate.wasm", import.meta.url));
+  const candidate=wasmArtifact(path);
+  assert.match(candidate.hash,/^[a-f0-9]{64}$/);
+  const baseline=Spec.fromWasm(base);
+  assert.doesNotThrow(()=>checkCompatibleSpec(Spec.fromWasm(candidate.bytes),baseline));
+  assert.throws(()=>checkCompatibleSpec({getFunc:()=>baseline.getFunc("version")},baseline),/nonce/);
+  assert.throws(()=>wasmArtifact(fileURLToPath(import.meta.url)),/Invalid/);
+});
+test("custom rounds require a distinct, explicit active hash",()=>{
+  assert.throws(()=>round({...data,mode:"custom"}),/SHA-256/);
+  assert.throws(()=>round({...data,mode:"custom",activeHash:hash}),/already active/);
+  assert.equal(round({...data,mode:"custom",activeHash:"cc".repeat(32)}).activeHash,"cc".repeat(32));
+});
