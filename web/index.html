@@ -8,18 +8,75 @@
 </head>
 <body>
 <main>
-<header>
+<nav class="site-nav" aria-label="ReleaseProof">
+<a class="wordmark" href="#"><span class="brand-mark" aria-hidden="true">R</span>ReleaseProof</a>
+<div class="nav-tools">
+<a class="nav-github" href="https://github.com/DNO8/ReleaseProof" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
 <div class="language-control"><label class="sr-only" for="language" data-es="Idioma">Language</label>
 <select id="language"><option value="en">English</option><option value="es" lang="es">Español</option></select></div>
-<p class="ki">RELEASEPROOF · STELLAR TESTNET</p>
+</div>
+</nav>
+<header class="hero">
+<div class="hero-copy">
+<p class="ki hero-tag" data-es="HERRAMIENTAS PARA STELLAR">BUILT FOR STELLAR DEVELOPERS</p>
 <h1 data-es="Que se despliegue solo lo que se aprobó.">Deploy only what was approved.</h1>
 <p class="lead" data-es="Tu equipo mantiene un contrato de pagos que varias apps ya usan en Stellar. La v2 agrega un comprobante por desembolso. Necesitan actualizar el contrato sin cambiar su dirección y sin que una sola persona pueda publicar el cambio.">Your team maintains a Stellar payments contract that several apps already use. Version 2 adds a receipt for each payout. The team needs to upgrade without changing the contract address or letting one person ship the change alone.</p>
+<nav id="hero-actions" class="links" aria-label="Demo options" data-aria-es="Recorridos de la demo" hidden><a id="show-proof" class="cta" href="#evidence" data-es="Ver prueba sin configurar">See a verified run</a><a class="cta secondary" href="#hosted-fund" data-es="Probar ambos roles con passkeys">Try both roles with passkeys</a></nav>
+</div>
+<div id="release-workspace" class="release-workspace" hidden aria-labelledby="workspace-title">
+<div class="workspace-bar">
+<span class="window-indicators" aria-hidden="true"><i></i><i></i><i></i></span>
+<span id="workspace-title">ReleaseProof / Stellar Testnet</span>
+<span class="workspace-live" data-es="PRUEBA ANTERIOR">RECORDED RUN</span>
+</div>
+<div class="workspace-body">
+<nav class="workspace-stages" aria-label="Release stages" data-aria-es="Etapas de la actualización">
+<button type="button" data-release-stage="proposal" aria-pressed="true"><span aria-hidden="true">01</span><span data-es="Propuesta">Proposal</span></button>
+<button type="button" data-release-stage="blocked" aria-pressed="false"><span aria-hidden="true">02</span><span data-es="Bloqueo">Blocked</span></button>
+<button type="button" data-release-stage="verified" aria-pressed="false"><span aria-hidden="true">03</span><span data-es="Verificación">Verified</span></button>
+</nav>
+<div class="workspace-output" id="workspace-output" aria-live="polite">
+<div class="workspace-breadcrumb">payments / release-v2</div>
+<div data-release-panel="proposal">
+<h2 data-es="Cambio listo para revisar">Release ready for review</h2>
+<p data-es="El equipo propone instalar la v2. El contrato todavía ejecuta la v1.">The team proposes v2. The contract is still running v1.</p>
+<dl class="workspace-readout">
+<dt data-es="Versiones">Versions</dt><dd>v1 <span aria-hidden="true">→</span> v2</dd>
+<dt data-es="Archivo de la v2">v2 file</dt><dd><code id="preview-digest">SHA-256</code></dd>
+<dt data-es="Aprobaciones">Approvals</dt><dd><span class="state-chip neutral" data-es="0 de 2 · pendiente">0 of 2 · pending</span></dd>
+</dl>
+</div>
+<div data-release-panel="blocked" hidden>
+<h2 data-es="Soroban bloqueó el cambio">Soroban blocked the upgrade</h2>
+<p data-es="Firmó el mantenedor. Falta la aprobación del revisor sobre ese mismo archivo.">The maintainer approved. The reviewer has not approved that same file yet.</p>
+<dl class="workspace-readout">
+<dt data-es="Versión activa">Active version</dt><dd>v1</dd>
+<dt data-es="Resultado">Outcome</dt><dd data-es="Simulación rechazada · sin transacción">Simulation rejected · no transaction</dd>
+<dt data-es="Aprobaciones">Approvals</dt><dd><span class="state-chip hold" data-es="1 de 2 · bloqueado">1 of 2 · blocked</span></dd>
+</dl>
+</div>
+<div data-release-panel="verified" hidden>
+<h2 data-es="La v2 aprobada quedó instalada">The approved v2 is live</h2>
+<p data-es="Testnet confirmó el cambio. La dirección no cambió y coincide la huella del archivo instalado.">Testnet confirmed the upgrade. The address stayed the same and the installed file matched the approved fingerprint.</p>
+<dl class="workspace-readout">
+<dt data-es="Versión activa">Active version</dt><dd>v2</dd>
+<dt data-es="Contrato">Contract</dt><dd><code id="preview-contract"></code></dd>
+<dt data-es="Aprobaciones">Approvals</dt><dd><span class="state-chip ok" data-es="2 de 2 · verificado">2 of 2 · verified</span></dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="workspace-footer">
+<span data-es="Recorrido de solo lectura · no solicita firmas">Read-only walkthrough · no signature requests</span>
+<a id="workspace-tx" target="_blank" rel="noopener noreferrer" data-es="Transacción ↗" hidden>Transaction ↗</a>
+</div>
+</div>
+</header>
 <div class="case-note">
 <p data-es="ReleaseProof exige que el mantenedor y el revisor aprueben el mismo archivo antes de actualizar. Después comprueba que ese archivo quedó instalado.">ReleaseProof requires the maintainer and reviewer to approve the same file before the upgrade. It then checks that this exact file was installed.</p>
 <small data-es="Caso ilustrativo: el contrato de prueba no procesa pagos ni emite comprobantes de desembolso. La actualización sí ocurre en Stellar Testnet.">Illustrative scenario: the demo contract does not handle payouts or issue payout receipts. The upgrade itself is real and runs on Stellar Testnet.</small>
 </div>
-<nav id="hero-actions" class="links" aria-label="Demo options" data-aria-es="Recorridos de la demo" hidden><a id="show-proof" class="cta" href="#evidence" data-es="Ver prueba sin configurar">See a verified run</a><a class="cta secondary" href="#hosted-fund" data-es="Probar ambos roles con passkeys">Try both roles with passkeys</a></nav>
-</header>
+<div class="demo-content">
 <section id="evidence" tabindex="-1" hidden>
 <p class="ki" data-es="RESULTADO DE UNA PRUEBA ANTERIOR">RESULT FROM A PREVIOUS RUN</p>
 <h2 data-es="Una aprobación no basta">One approval isn&#x27;t enough</h2>
@@ -70,6 +127,7 @@
 </section>
 <aside data-es="En esta demo de Testnet las billeteras y sus autorizaciones son públicas. La prueba con identidades ocultas (ZK) se verificó en un entorno local; no se ejecuta aquí.">Wallets and their approvals are public in this Testnet demo. The private approval flow using zero-knowledge proofs was verified locally and does not run here.</aside>
 <div class="statusbar"><p id="status" role="status" aria-live="polite"></p></div>
+</div>
 </main>
 <script type="module" src="/src/main.js"></script>
 </body></html>

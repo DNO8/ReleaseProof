@@ -13,9 +13,21 @@ const $ = id => document.getElementById(id);
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 export function showEvidence() {
+  $("release-workspace").hidden = false;
   $("previous-receipt").href = "https://stellar.expert/explorer/testnet/tx/" + demo.twoApprovals.transaction;
   $("previous-contract").href = "https://stellar.expert/explorer/testnet/contract/" + demo.twoApprovals.contract;
   $("build-digest").textContent = CANDIDATE;
+  $("preview-digest").textContent = CANDIDATE;
+  $("preview-contract").textContent = demo.twoApprovals.contract;
+  $("workspace-tx").href = $("previous-receipt").href;
+  const stages = [...document.querySelectorAll("[data-release-stage]")];
+  const panels = [...document.querySelectorAll("[data-release-panel]")];
+  for (const button of stages) button.addEventListener("click", () => {
+    const active = button.dataset.releaseStage;
+    for (const stage of stages) stage.setAttribute("aria-pressed", String(stage === button));
+    for (const panel of panels) panel.hidden = panel.dataset.releasePanel !== active;
+    $("workspace-tx").hidden = active !== "verified";
+  });
   setCopy($("private-result"), "Soroban local verificó una prueba ZK de {bytes} bytes y actualizó el contrato de v1 a v2. Rechazó cambiar el WASM y reutilizar la prueba. Este recorrido todavía no está disponible en Testnet.", {bytes:privateEvidence.proof_bytes});
 }
 
