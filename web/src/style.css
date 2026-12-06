@@ -91,3 +91,11 @@ body,.demo-content section{background-image:var(--film-grain)}
   .nav-tools{gap:7px}
   .site-nav .language-control select{font-size:.84rem;padding-inline:6px}
 }
+
+.review-page{max-width:760px;padding-bottom:36px}
+.review-page h1{font-size:clamp(2.2rem,6vw,3.5rem)}
+.review-page section{display:grid;gap:10px}
+.review-page button,.review-page a.cta{justify-self:start}
+.review-page select,.review-page textarea{width:100%;padding:10px;border:1px solid var(--line);background:var(--bg);color:var(--txt);border-radius:8px;font:inherit}
+.review-page textarea{min-height:9em;resize:vertical;overflow-wrap:anywhere;font-family:ui-monospace,monospace;font-size:.75rem}
+.team-status[data-error=true]{color:#ffb5a9}

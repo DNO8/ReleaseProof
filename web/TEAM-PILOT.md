@@ -1,0 +1,40 @@
+# Team pilot · Stellar Testnet only
+
+This is a separate prototype from the one-browser judge demo. It uses a CLI fee payer, two independently enrolled passkeys, and a static browser signer. No GitHub workflow, hosted signer, or public relayer. The bridge is an explicit JSON handoff: each participant sends their response back to the maintainer. Upload/build uses the two checked-in demo WASM files, not arbitrary binaries. This pilot does not retrofit an existing contract.
+
+## Run the pilot
+
+From `web/` with Node 22+:
+
+```bash
+npm ci
+npm run build:hosted
+```
+
+Serve `dist/` over an HTTPS origin you control (or localhost for virtual/local tests). Both roles must enroll and sign at the same origin, in their own browser profiles. The reviewer can use their phone at the HTTPS origin. Do not use a LAN IP over plain HTTP for passkeys. The pilot only requests WebAuthn from explicit button clicks.
+
+Choose a private state file outside the checkout. It contains a disposable **Testnet** fee-payer secret; never send or commit it. Use the same path for all CLI operations. Only send the JSON generated in the browser, using an existing trusted person-to-person channel. Do not share private keys or use real funds.
+
+```bash
+STATE="$HOME/releaseproof-testnet-pilot.state"
+node tools/team.mjs init "$STATE"
+```
+
+1. Each participant visits `/review.html?role=maintainer` or `/review.html?role=reviewer`, creates their own passkey, and returns their enrollment JSON. Enrollment does not approve any release. Save the two responses and activate both accounts:
+   ```bash
+   node tools/team.mjs wallet "$STATE" maintainer maintainer.json
+   node tools/team.mjs wallet "$STATE" reviewer reviewer.json
+   ```
+2. Deploy the gated v1 instance and prepare the exact v2 upgrade:
+   ```bash
+   node tools/team.mjs prepare "$STATE" https://YOUR-HTTPS-ORIGIN
+   ```
+   This prints separate signing links for the two enrolled roles, the target address, hash, and expiry ledger. Review those details through your trusted channel before approving. Preparing uploads the WASM and deploys v1; it does not install v2. Each person opens their own link in the same browser they enrolled with, clicks **Approve this exact WASM**, and returns the response JSON. The pages cannot send the transaction. The proposal stays pinned in local state; if the signing window expires, run `node tools/team.mjs refresh "$STATE"` and request fresh approvals from both roles for that same proposal.
+3. Confirm the one-approval case (a simulation, not a broadcast); then submit both:
+   ```bash
+   node tools/team.mjs check "$STATE" maintainer-signed.json
+   node tools/team.mjs submit "$STATE" maintainer-signed.json reviewer-signed.json
+   ```
+   The CLI checks the exact role, invocation, authorization nonce and expiry, then simulates with authorization enforced before submission. It verifies the installed bytes and version over Testnet RPC and returns a public explorer receipt. If a transaction is pending, inspect its receipt rather than repeating commands.
+
+This is a pilot, not a production custody or onboarding flow. It has no shared proposal inbox, on-chain cancellation switch, identity verification, or background release job.
