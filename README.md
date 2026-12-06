@@ -23,7 +23,17 @@ Imagine a team adding payout receipts to a payments contract that other apps alr
 - **Reviewer:** independently review the proposed change and authorize the same network, target, proposal nonce and WASM hash with their enrolled account. The maintainer cannot finish with only their own approval.
 - **Execution:** after both authorizations, submit the upgrade and compare the installed WASM to the approved digest while checking that the contract address stayed the same.
 
-The target must already enforce this policy on its only upgrade path. ReleaseProof does not retrofit a contract from the outside.
+### Contract requirements
+
+Soroban exposes an upgrade primitive, but **contracts do not automatically have an upgrade function**. To use ReleaseProof, the target must have an on-chain upgrade path that enforces both enrolled accounts' authorization for the exact candidate WASM and proposal nonce. No other path should be able to install code without that rule. The [ReleaseProof example contract](contract/src/lib.rs) uses `upgrade_public` to check both accounts before installing the new WASM at the same address.
+
+| Current contract | Can I use ReleaseProof? |
+| --- | --- |
+| New contract | Use the example gate or implement the same policy in your upgrade path before deployment. |
+| Already upgradeable, but controlled by another policy | Not directly. Use the contract's existing, authorized upgrade process to install a compatible policy first. An admin-only path left active would bypass ReleaseProof. |
+| Deployed with no upgrade mechanism | No in-place integration. Deploy a new compatible instance and plan migration separately. |
+
+For the team pilot's `--contract` option, the target must be a compatible direct-WASM Testnet instance exposing `upgrade_public`, `nonce` and `version`. Preserve the policy and state in subsequent candidates. The CLI checks the interface and the approved hash; it does not audit an arbitrary contract or prove that no alternate upgrade path exists. See [Stellar's upgrade guide](https://developers.stellar.org/docs/build/guides/conventions/upgrading-contracts).
 
 ### Terminal-to-passkey pilot
 

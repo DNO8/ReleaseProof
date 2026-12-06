@@ -25,6 +25,7 @@
 <p class="ki hero-tag" data-es="HERRAMIENTAS PARA STELLAR">BUILT FOR STELLAR DEVELOPERS</p>
 <h1 data-es="Que se despliegue solo lo que se aprobó.">Deploy only what was approved.</h1>
 <p class="lead" data-es="Dos personas aprueban el mismo archivo WASM. Soroban bloquea el cambio si falta una firma.">Two people approve the same WASM. Soroban blocks the upgrade if a signature is missing.</p>
+<p class="hero-compatibility"><a href="#compatibility" data-es="Requiere un contrato Soroban compatible ↘">Requires a compatible Soroban contract ↘</a></p>
 <nav id="hero-actions" class="links" aria-label="Demo options" data-aria-es="Recorridos de la demo" hidden><a id="show-proof" class="cta" href="#evidence" data-es="Ver prueba real · sin configurar">See real proof · no setup</a><a class="cta secondary" href="#hosted-fund" data-es="Probar ambos roles con passkeys">Try both roles with passkeys</a></nav>
 </div>
 <div id="release-workspace" class="release-workspace" hidden aria-labelledby="workspace-title">
@@ -135,6 +136,12 @@
 <p data-es="El caso: un equipo quiere agregar comprobantes de desembolso a un contrato de pagos que otras apps ya usan, sin cambiar su dirección. ReleaseProof verifica que se instaló exactamente el archivo aprobado.">The scenario: a team wants to add payout receipts to a contract other apps already use, without changing its address. ReleaseProof verifies that the exact approved file was installed.</p>
 <small data-es="Caso ilustrativo: el contrato de prueba no procesa pagos ni emite comprobantes de desembolso. La actualización sí ocurre en Stellar Testnet.">Illustrative scenario: the demo contract does not handle payouts or issue payout receipts. The upgrade itself is real and runs on Stellar Testnet.</small>
 </div>
+<aside class="compatibility-note" id="compatibility" tabindex="-1" aria-labelledby="compatibility-title">
+  <h2 id="compatibility-title" data-es="Tu contrato debe permitir actualizaciones">Your contract must support upgrades</h2>
+  <p data-es="Soroban permite cambiar el WASM sin cambiar la dirección, pero el contrato tiene que implementar esa opción. ReleaseProof no la añade desde fuera.">Soroban can replace the WASM at the same address, but the contract must implement that option. ReleaseProof does not add it from outside.</p>
+  <p data-es="Para quedar protegido, el contrato debe exigir la firma del mantenedor y del revisor para el mismo WASM, sin otra vía que salte esa regla. Si hoy solo firma un admin, primero hay que integrar la regla usando el mecanismo existente.">To be protected, the contract must require both the maintainer and reviewer to approve the same WASM, with no alternate upgrade path around that rule. If an admin can upgrade alone today, adopt the policy through the existing upgrade mechanism first.</p>
+  <a href="https://github.com/DNO8/ReleaseProof/blob/main/contract/src/lib.rs" data-es="Ver el contrato de ejemplo ↗" target="_blank" rel="noopener noreferrer">See the example contract ↗</a>
+</aside>
 <div class="demo-content">
 <section id="evidence" tabindex="-1" hidden>
 <p class="ki" data-es="RESULTADO DE UNA PRUEBA ANTERIOR">RESULT FROM A PREVIOUS RUN</p>
