@@ -72,13 +72,11 @@ Passkey Kit gives maintainers browser approvals without seed phrases. Soroban is
 
 **Challenge:** Build Your Bridge. **Track:** Open / Builder Tools.
 
-| Ecosystem tool | Integration and evidence | Bonus status |
-| --- | --- | --- |
-| Passkey Kit / Smart Wallets | Two separate passkeys authorize the same upgrade. [Confirmed Stellar Testnet execution](web/evidence/vercel-testnet.json). | Listed ecosystem tool, demonstrated on Testnet. |
-| ZK on Soroban | A real two-approval proof authorizes an upgrade in a [local Soroban VM](evidence/private-soroban-vm.json); not deployed to Testnet. | Listed ecosystem tool; bonus eligibility for the local integration is not confirmed. |
-| Caatinga | Builds both exact WASMs and supports reproduction; see the [build guide](tools-caatinga/README.md). | Development tooling, not one of the listed bonus tools. |
-
-The challenge offers a bonus for using at least two listed ecosystem tools. We do not claim that the bonus has been awarded. The separate Stellar Payments challenge is not the submission target; ReleaseProof does not integrate Fystack or Gaian.
+| Tool | How ReleaseProof uses it |
+| --- | --- |
+| Passkey Kit / Smart Wallets | Two separate passkeys authorize the same upgrade in the [Stellar Testnet demo](web/evidence/vercel-testnet.json). |
+| ZK on Soroban | A proof of two distinct approvals authorizes an upgrade in a [local Soroban VM](evidence/private-soroban-vm.json). |
+| Caatinga | Compiles the original and candidate WASM artifacts. The [build guide](tools-caatinga/README.md) explains how to reproduce them. |
 
 > [!NOTE]
 > Initial prototyping and Testnet verification predate the announced Dec 8 building period. The Git history preserves that timeline; this repository is not a claim of eligibility or a completed submission.
