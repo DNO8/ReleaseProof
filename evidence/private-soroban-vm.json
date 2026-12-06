@@ -1,0 +1,25 @@
+{
+  "date_utc": "2026-12-06",
+  "environment": "local Soroban VM, not Stellar Testnet",
+  "prover": "gnark v0.16.5, BN254 Groth16, disposable single-party test parameters",
+  "authenticator": "Chromium virtual authenticator, two distinct ES256 credentials through Passkey Kit",
+  "proof_bytes": 384,
+  "verifier_wasm_sha256": "face8795a991e4c94807e1c3493718dd57b2faf65f647a35750d4d5ee47715c2",
+  "result": {
+    "active_version_before": 1,
+    "active_version_after": 2,
+    "nonce_before": 0,
+    "nonce_after": 1,
+    "public_method_on_private_policy": "rejected",
+    "modified_candidate": "rejected",
+    "stale_nonce": "rejected",
+    "exact_two_approvals": "accepted",
+    "replay": "rejected"
+  },
+  "limitations": [
+    "No Testnet private upgrade",
+    "No production deployment",
+    "Fixture does not demonstrate two separate people or physical devices",
+    "No private witness, credentials, test proving key, or signatures distributed"
+  ]
+}

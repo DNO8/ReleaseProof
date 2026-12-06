@@ -1,6 +1,6 @@
 # ReleaseProof v1: private integration workspace
 
-> **Do not deploy the private proof path.** The initial gnark prototype used a version affected by upstream soundness advisories. Recompile with a patched release, regenerate all proof parameters, and re-run end-to-end tests before using any verifier or proof.
+> **Do not deploy the private proof path.** The initial gnark prototype used a version affected by upstream soundness advisories. The local QA was repeated on patched v0.16.5 with new disposable parameters. Do not use the old revision, the temporary test setup or this unaudited prototype to authorize a live upgrade.
 
 This is a private development workspace, not a public release, a hackathon submission, or an audited production system. Retain build timestamps. Confirm organizers' rules for pre-kickoff work before reusing it in a submission. Never use Mainnet or production upgrade keys for these fixtures.
 
@@ -46,3 +46,8 @@ Do not mark an item passed on the basis of scaffolding, a simulated signer, or a
 - `zk/`: experimental circuits and verifier. Check their verification status and compatibility before deploying a gate. A proof from a different circuit/key is not interchangeable.
 
 `./reproduce-private-qa.sh` uses the Caatinga-built gate WASMs in an isolated Soroban VM. Without fixture inputs it only prints a challenge for the exact candidate. With both `RP_PRIVATE_FIXTURE` and `RP_VERIFIER_WASM` pointing to the proof JSON and verifier WASM, it verifies that actual proof against the matching candidate, checks private mode has no public bypass, rejects changed bytes and stale nonce, and requires a successful in-place upgrade. This fixture is never a live deployment.
+
+## Recorded verification
+
+- [Transparent Testnet browser flow](web/evidence/testnet-public.json): upload, one-approval simulation rejected, two approvals confirmed and active candidate WASM read independently. This lane exposes approving smart wallets.
+- [Private local Soroban VM](evidence/private-soroban-vm.json): real two-passkey proof changed the exact Caatinga-built WASM, and invalid candidate/replay were rejected. No private-mode network deployment.
