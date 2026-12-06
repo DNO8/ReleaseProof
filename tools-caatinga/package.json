@@ -1,0 +1,16 @@
+{
+  "name": "releaseproof-caatinga",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "doctor": "ctg doctor --network testnet",
+    "build:contracts": "bash ./build-contracts.sh",
+    "status": "ctg status --network testnet"
+  },
+  "devDependencies": {
+    "@caatinga/cli": "3.14.1",
+    "@caatinga/core": "3.14.1",
+    "@stellar/stellar-sdk": "16.0.1"
+  }
+}

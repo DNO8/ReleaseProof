@@ -1,0 +1,7 @@
+{
+  "project": "releaseproof-v1",
+  "version": 2,
+  "networks": {
+    "testnet": { "contracts": {}, "dependencyGraph": {} }
+  }
+}

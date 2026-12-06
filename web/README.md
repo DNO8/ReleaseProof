@@ -1,0 +1,27 @@
+# ReleaseProof v1: two Passkey Kit smart-wallet approvals
+
+Private Testnet prototype. `passkey-kit@0.20.1` and `@stellar/stellar-sdk@16.3.0` are pinned in the npm lock. The browser never sees the sponsoring Stellar secret. The local sponsor is capped and **must not be exposed to the internet**. Do not use this on Mainnet or accept production wallet keys. Passkey Kit's README designates its wallet and SDK as unaudited.
+
+## Run
+
+Requires Node.js 22+, an authenticator/browser that supports WebAuthn, local port 5173, official Stellar Testnet RPC, and a freshly funded disposable Testnet payer you control:
+
+```sh
+npm ci
+npm test
+npm run build
+cp .env.example .env
+# Privately set RELEASEPROOF_TESTNET_RELAYER_SECRET in .env (never VITE_*).
+node --env-file=.env node_modules/vite/bin/vite.js --host localhost --strictPort
+```
+
+Use one stable origin (e.g. http://localhost:5173; do not switch hostnames mid-run). Keep the same tab if restarting the server. Setup is deliberately split because wallet addresses are needed as contract constructor inputs:
+
+1. Create the two wallets in the local UI. Each uses real Passkey Kit registration, an address-bound creation proof, Testnet deployment, verified wallet birth, and fresh reconnect. A second role needs a different credential and smart wallet. Separate people or authenticator devices are recommended for a real review. Two keys controlled by one person don't demonstrate independent human review.
+2. Copy the public addresses from the roles shown and deploy the compatible ReleaseProof public ABI (`nonce()`, `statement(hash, nonce)`, `upgrade_public(hash, nonce)`) with those two addresses. See the contract's documentation for constructor inputs. Upload the candidate WASM. Add the contract ID, hash, and exact two public role addresses to `.env` and restart the local server. The same tab can reconnect with the same keys. The previous experimental Ed25519 fixture is intentionally not compatible.
+3. Enter the contract and candidate WASM SHA-256 in the UI. The client asks Testnet for two root authorizations and refuses unexpected roles, nested calls or any change of contract/method/hash/nonce before asking for a signature. Rebuild the proposal if it expires. With one signature, try the enforce-mode simulation; check the diagnostic and compare the live nonce. This negative test does not broadcast a transaction. With two signatures, the app simulates again and the private loopback sponsor only broadcasts the explicitly pinned call. The receipt links to Stellar Expert and the UI checks the actual success status and nonce. Confirm the live installed WASM separately if documenting a deployment.
+4. `npm run build` emits only the frontend. Production hosting, fee sponsorship and secret management are deliberately not provided.
+
+## Privacy boundary
+
+The transparent on-chain approval mode exposes smart-wallet identities and its authorizations. Do not represent it as private. `src/private-approval.js` is a separate in-memory bridge for a trusted local prover: it requests a specific enrolled passkey, forces user verification, then returns the candidate WebAuthn transcript **only to its local caller**. It never submits assertions or credentials to Stellar. The caller must supply a public 32-byte domain-separated challenge tied to the private protocol, and verify the transcript/challenge/origin/RP/key/role binding in its proof or authenticated admission step. The bridge does not establish those facts on its own; this UI does not claim an end-to-end private upgrade.

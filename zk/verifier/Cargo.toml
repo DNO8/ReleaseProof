@@ -1,0 +1,17 @@
+[package]
+name = "releaseproof-zk-verifier"
+version = "0.1.0"
+edition = "2021"
+publish = false
+[lib]
+crate-type = ["cdylib", "rlib"]
+[dependencies]
+soroban-sdk = "=25.3.0"
+[dev-dependencies]
+soroban-sdk = { version = "=25.3.0", features = ["testutils"] }
+[profile.release]
+panic = "abort"
+lto = true
+opt-level = "z"
+codegen-units = 1
+strip = "symbols"

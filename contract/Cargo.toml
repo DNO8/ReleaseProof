@@ -1,0 +1,19 @@
+[package]
+name = "releaseproof_gate"
+version = "0.1.0"
+edition = "2021"
+[lib]
+crate-type = ["cdylib", "rlib"]
+[features]
+demo_next = []
+[dependencies]
+soroban-sdk = "=25.3.0"
+[dev-dependencies]
+soroban-sdk = { version = "=25.3.0", features = ["testutils"] }
+[profile.release]
+panic = "abort"
+lto = true
+opt-level = "z"
+codegen-units = 1
+strip = "symbols"
+overflow-checks = true
