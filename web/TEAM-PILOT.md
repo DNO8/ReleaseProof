@@ -66,3 +66,28 @@ After a verified upgrade, run `prepare` again with a different candidate file fr
 ### Reproduce the custom-WASM test
 
 From `web/`, run `npm test` and `npm run build:hosted`. Serve the build with `python -m http.server 8800 --bind 127.0.0.1 --directory dist`. In a separate terminal with Python Playwright and its Chromium installed, run `python test/team-custom-e2e.py http://localhost:8800`. It creates disposable Testnet accounts, uses two virtual passkeys, appends distinct custom metadata to the fixture binaries, verifies the first upgrade, then simulates the next proposal with a single fresh approval. This may consume test network resources; it does not use Mainnet, publish issues or demonstrate two human participants.
+
+
+### Check the installed Team preview
+
+`team-package-e2e.mjs` is opt-in and uses two Chromium virtual
+authenticators, not two people. It bootstraps one disposable Testnet contract,
+retires the unsigned bootstrap draft locally, then calls the installed CLI's
+short command to prepare the candidate for the existing address. It checks the two links, refusal of a one-role
+simulation, and the final receipt plus a separate read of the installed bytes.
+The extra candidate is a fixture. The test does not use real funds, external
+notifications, or existing accounts. It saves no private links in its receipt.
+
+With Playwright Core and Chromium available, serve the hosted build on
+localhost:8800. From the repository root, run:
+
+```sh
+RUN_RELEASEPROOF_TEAM_TESTNET=1 node web/test/team-package-e2e.mjs \
+  /path/to/installed/releaseproof-preview web /private/path/receipt.json
+```
+
+Use `CHROMIUM_PATH` for a specific binary. `RP_RPC_RELAY=1` optionally
+forwards the browser's allowlisted read/simulation RPC to the same public
+Testnet endpoint using Node in a restricted lab; do not treat that run
+as an unmediated browser/mobile networking test. The CLI remains the
+only process that submits transactions.

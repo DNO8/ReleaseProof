@@ -52,7 +52,7 @@ async function send(op,max=50000000n,previewMode="enforce") {
   const sim=await rpc.simulateTransaction(raw,undefined,previewMode,true);
   const ret=result(sim).retval;
   const signed=assembleTransaction(raw,sim).build();
-  if (BigInt(signed.fee)>max) throw new Error("Testnet fee exceeds the bound.");
+  if (BigInt(signed.fee)>max) throw new Error("Testnet fee exceeds the bound: estimated "+signed.fee+" stroops, limit "+max+" stroops. No transaction submitted.");
   signed.sign(payer);
   const hash=signed.hash().toString("hex");
   state.pending=hash;
@@ -158,7 +158,12 @@ try {
     state.wallets[role]=expected;
     state.walletReceipts??={};state.walletReceipts[role]=response.hash;save();
     out({role,address:expected,receipt:url(response.hash)});
-  } else if(cmd==="prepare"){
+  } else if(cmd==="prepare"||cmd==="prepare-existing"){
+    const expected = cmd==="prepare-existing" ? args.splice(5) : null;
+    if(expected && (args.length!==5||args[3]!=="--contract"||!args[4]||
+        expected.length!==2||expected.some(h=>!/^[a-f0-9]{64}$/.test(h)))) {
+      throw new Error("Prepare requires an existing contract and both pinned WASM hashes.");
+    }
     if (!state.wallets.maintainer || !state.wallets.reviewer || state.pending ||
         (state.proposal && !state.receipt)) throw new Error("Enroll both wallets and finish any pending proposal first.");
     const u=new URL(args[0]);
@@ -173,6 +178,9 @@ try {
     if (custom) checkCompatibleSpec(Spec.fromWasm(candidate.bytes),Spec.fromWasm(code("base")));
     let target=args[4]?checkContract(args[4]):state.receipt?state.proposal.target:null;
     const activeHash=target?digest(await directWasm(rpc,target)):BASE;
+    if(expected && (activeHash!==expected[0] || candidate.hash!==expected[1])) {
+      throw new Error("The active or candidate WASM changed after preflight. No upload attempted.");
+    }
     if (activeHash===candidate.hash) throw new Error("Candidate already matches the active WASM.");
     if (state.receipt && activeHash!==state.proposal.hash) throw new Error("The active contract changed after the last verified release.");
     await upload(candidate.bytes,candidate.hash);

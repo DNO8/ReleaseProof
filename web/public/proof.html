@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>ReleaseProof · External contract evidence</title>
+  <link rel="icon" href="./brand/favicon.svg">
+  <link rel="stylesheet" href="./proof.css">
+</head>
+<body>
+<main>
+  <nav aria-label="ReleaseProof"><a href="./">← ReleaseProof</a><a href="#es" lang="es">Español ↓</a></nav>
+  <header>
+    <p class="eyebrow">Recorded Stellar Testnet run · 10 Dec 2026</p>
+    <h1>Verify the external contract upgrade.</h1>
+    <p>One contract, one approved WASM, one verifiable result. No wallet, login, installation, or signature required.</p>
+  </header>
+  <ol class="steps">
+    <li><strong>Prepare the candidate</strong><p>We adapted Stellar’s own upgradeable example, not ReleaseProof’s demo template. The existing administrator authorized the policy transition before this release.</p></li>
+    <li><strong>One approval was insufficient</strong><p>The simulation rejected the upgrade. It did not submit a transaction. This is a historical lab result, not a transaction you can open.</p></li>
+    <li><strong>Two approvals installed V3</strong><p>Two virtual passkeys approved the exact WASM. The successful Testnet transaction kept the contract address. This was not a two-person field test.</p></li>
+  </ol>
+  <section class="receipt" aria-labelledby="receipt-title">
+    <h2 id="receipt-title">Check what was installed</h2>
+    <dl>
+      <dt>Contract address · unchanged</dt><dd><code>CDADA7XNADSY64HKZDUNEBJJII26242NB5F3JPQQLI3CPTOPRCZG5PMA</code></dd>
+      <dt>SHA-256 · approved and independently downloaded</dt><dd><code>0e409f70ac426efde09204786407f7a150f78684fa0c7e95b7f7207b1ecc1ab5</code></dd>
+      <dt>Upgrade ledger</dt><dd>6179885</dd>
+    </dl>
+    <div class="actions">
+      <a class="primary" href="https://stellar.expert/explorer/testnet/tx/2cb2767e6c811145eb5b7ed185a33af34d656ffca00b299d760b970ae72e3b1e">Open Testnet transaction ↗</a>
+      <a href="https://horizon-testnet.stellar.org/operations/26542403968106497">Check Horizon operation ↗</a>
+    </div>
+    <details><summary>How the hash was checked</summary><p>The <a href="https://api.stellar.expert/explorer/testnet/contract/CDADA7XNADSY64HKZDUNEBJJII26242NB5F3JPQQLI3CPTOPRCZG5PMA/version?limit=10&amp;order=desc">indexed version record</a> links this WASM hash to that operation. A read-only <a href="https://api.stellar.expert/explorer/testnet/contract-wasm/0e409f70ac426efde09204786407f7a150f78684fa0c7e95b7f7207b1ecc1ab5">download</a> of the 3,372-byte WASM was hashed and matched the recorded approval. This checks a historical installation; it does not audit source or confirm current state.</p></details>
+  </section>
+  <section class="receipt" lang="es" id="es" aria-labelledby="es-title">
+    <h2 id="es-title">Comprueba la actualización sin firmar</h2>
+    <p>Adaptamos el contrato actualizable de ejemplo de Stellar. Con una aprobación, la simulación rechazó el cambio y no envió ninguna transacción. Con dos passkeys virtuales, Testnet instaló la V3 en la misma dirección.</p>
+    <p>El hash del archivo aprobado coincide con el del WASM descargado para esa operación. Esto verifica la instalación histórica, no es una auditoría del código ni una prueba con dos personas.</p>
+    <a class="primary" href="https://stellar.expert/explorer/testnet/tx/2cb2767e6c811145eb5b7ed185a33af34d656ffca00b299d760b970ae72e3b1e">Ver la transacción en Testnet ↗</a>
+  </section>
+  <footer>The landing page’s interactive V1→V2 demo uses a different contract. The CLI setup preview does not initiate this historical run.</footer>
+</main>
+</body>
+</html>

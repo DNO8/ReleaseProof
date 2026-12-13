@@ -1,0 +1,32 @@
+{
+  "name": "releaseproof-setup-preview",
+  "version": "0.2.0-team.1",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "releaseproof-setup": "./releaseproof.mjs",
+    "releaseproof-preview": "./releaseproof.mjs"
+  },
+  "files": [
+    "releaseproof.mjs",
+    "setup-templates",
+    "upgrade-check.mjs",
+    "team-engine.mjs",
+    "team"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "pack:team": "node pack-team.mjs"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "16.4.1",
+    "buffer": "6.0.3"
+  },
+  "bundleDependencies": [
+    "@stellar/stellar-sdk",
+    "buffer"
+  ]
+}

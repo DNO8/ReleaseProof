@@ -15,6 +15,104 @@ ReleaseProof is a Stellar builder tool for teams that maintain upgradeable smart
 
 The historical run used two distinct test credentials in one browser, not two independent reviewers or devices. If a Testnet reset makes the historical transaction unavailable, the fixture remains a record of the earlier test, not a live proof. The interactive demo can generate a fresh receipt.
 
+### External contract: one evidence page
+
+After building the web app, open `/proof.html` for a no-signing walkthrough of
+the separate December 10 V3 run using Stellar's upgradeable example. Do not
+confuse it with the landing page's V1 → V2 template replay. The [V3 transaction](https://stellar.expert/explorer/testnet/tx/2cb2767e6c811145eb5b7ed185a33af34d656ffca00b299d760b970ae72e3b1e)
+and [Horizon operation](https://horizon-testnet.stellar.org/operations/26542403968106497)
+are already public. The external run used two virtual passkeys, not two independent human reviewers. To independently match the indexed version, successful operation and downloaded hash, run `node web/tools/verify-byo-receipt.mjs`. This is a read-only historical check; unavailable history is not a negative result.
+
+### Read-only setup preview
+
+This is a separate setup-only prototype, not the team upgrade CLI. The local
+package exposes `releaseproof-setup` so it does not replace the upgrade CLI
+command `releaseproof`. The combined preflight preview also exposes
+`releaseproof-preview`. Neither preview is published to npm.
+
+After installing the setup preview locally, start with one argument:
+
+```sh
+releaseproof-setup ./my-undeployed-contract
+releaseproof-setup ./candidate.wasm
+```
+
+The short form prints a summary. Add `--diff` to view a source patch or
+`--json` for a complete report. This never starts an approval or sends a transaction.
+
+Without installing, run from a checkout with Node.js 22 or newer:
+
+```sh
+node cli/releaseproof.mjs setup --source ./my-undeployed-contract
+node cli/releaseproof.mjs setup --wasm ./deployed.wasm --json
+```
+
+- **New source:** shows a review-only diff for one byte-pinned upstream Stellar
+  example. Other Rust layouts get a manual plan, not a patch. The proposed
+  example changes the constructor; it is not a storage migration for an
+  existing deployment.
+- **Existing WASM:** reports recognizable exports and a SHA-256. A match
+  does not verify the deployed address, argument types, current authority,
+  storage, or whether other routes can also upgrade. Use the existing authorized
+  path only after reviewing those conditions.
+- **No recognized route:** stops without proposing an in-place change. An
+  immutable deployment cannot be made upgradeable at the same address.
+
+> [!IMPORTANT]
+> This preview does not write files, install anything, sign, send a transaction,
+> or publish a public package. It does not replace the team pilot. It is not a
+> compatibility or code safety audit. The optional patch is a starting point for
+> reviewing a fresh example, not a production-ready upgrade.
+
+Optional continuity rehearsal: `bash cli/test/soroban/check-stateful.sh` (Rust
+1.92, `wasm32v1-none`, Node 22+). It builds two real WASMs from a synthetic
+variant of the template, then checks V1 → V2 with the same client and
+persistent state in the local Soroban VM. It uses SDK mock authorizations, not
+passkeys or a separate team, and submits nothing to Testnet.
+
+### Check a prepared target from the same preview package
+
+```sh
+releaseproof-preview setup --source ./my-undeployed-contract
+releaseproof-preview upgrade ./candidate.wasm
+```
+
+The second command is **preflight only by default**. Add a local
+`.releaseproof.json` with exactly `network: "stellar:testnet"`, `contract`
+(the existing contract address), and `activeSha256` (the independently
+reviewed hash already expected there). Do not add keys or credentials.
+The CLI reads the active code from Stellar Testnet, refuses a changed hash
+or a no-op and compares the three upgrade interface signatures against
+the installed WASM. It does not establish administrator authority, safety
+or business-state compatibility. The default command does not upload,
+request signatures or execute an upgrade.
+
+### Prepare private review links on Testnet
+
+After the maintainer and reviewer have enrolled as described in the
+[team pilot](web/TEAM-PILOT.md), use the same installed preview:
+
+```sh
+releaseproof-preview upgrade ./candidate.wasm --prepare --state ./team.state --origin https://signer.example
+```
+
+This explicitly authorizes preparation on **Testnet** only. The command
+rechecks both hashes and always targets the existing contract pinned in the
+profile. It can upload the candidate bytes, then returns distinct private URLs
+for the two roles. It never deploys a replacement or executes this upgrade.
+Send the appropriate link privately and collect the two approval files.
+Use `releaseproof-preview team check STATE MAINTAINER_FILE` for the single-role
+simulation, then explicitly run
+`releaseproof-preview team submit STATE MAINTAINER_FILE REVIEWER_FILE`.
+The transaction receipt includes the verified installed hash. No automatic
+notification, production use or real funds.
+
+To build the Team preview archive with the existing scoped engine and the
+locked dependency bundle, run `npm --prefix cli run pack:team -- /path/to/output`.
+Plain `npm pack` from a checkout does not stage the Team engine. Keep your
+Testnet state file outside the repository and never share it or sign with
+two roles as one human in a real team review.
+
 ## How a team would use it
 
 Imagine a team adding payout receipts to a payments contract that other apps already call. The payout feature is just context: the demo does not process payouts or issue payout receipts.
