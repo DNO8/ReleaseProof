@@ -6,13 +6,15 @@ import { parseArgs } from 'node:util';
 
 const help = `ReleaseProof · read-only setup preview
 
-  releaseproof-setup setup --source ./my-contract
-  releaseproof-setup setup --wasm ./deployed.wasm
-  releaseproof-setup setup --source ./my-contract --json
+  releaseproof-setup .                 Preview the current contract folder
+  releaseproof-setup ./candidate.wasm  Inspect one compiled contract
+  releaseproof-setup . --diff          Show the proposed source patch
+  releaseproof-setup . --json          Machine-readable report
 
---source is for a contract that has NOT been deployed. The pinned Stellar
+Source mode is for a contract that has NOT been deployed. The pinned Stellar
 Rust example gets a review-only diff; other sources get a manual plan.
---wasm inspects exports, not the chain, authorization or storage.
+WASM mode inspects exports, not the chain, authorization or storage.
+Explicit form: releaseproof-setup setup --source DIR | --wasm FILE.
 A possible interface match does not authorize an upgrade.
 No files changed, packages installed, signatures requested or transactions sent.
 `;
@@ -72,16 +74,36 @@ async function inspectWasm(path) {
 }
 async function main(argv) {
   if (!argv.length || (argv.length===1 && ['-h','--help','help'].includes(argv[0]))) { console.log(help); return; }
-  if (argv[0]!=='setup') throw new Error('Unknown command. Run releaseproof-setup --help.');
-  const {values}=parseArgs({args:argv.slice(1),options:{source:{type:'string'},wasm:{type:'string'},json:{type:'boolean'},help:{type:'boolean',short:'h'}}});
+  const explicit=argv[0]==='setup';
+  const {values,positionals}=parseArgs({
+    args:explicit?argv.slice(1):argv,allowPositionals:!explicit,
+    options:{source:{type:'string'},wasm:{type:'string'},json:{type:'boolean',short:'j'},diff:{type:'boolean'},help:{type:'boolean',short:'h'}},
+  });
   if(values.help) { console.log(help); return; }
-  if(Boolean(values.source)===Boolean(values.wasm)) throw new Error('Choose exactly one of --source or --wasm.');
-  const report=values.source?await inspectSource(values.source):await inspectWasm(values.wasm);
+  let {source,wasm}=values;
+  if(explicit) {
+    if(Boolean(source)===Boolean(wasm)) throw new Error('Choose exactly one of --source or --wasm.');
+  } else {
+    if(positionals.length!==1 || source!==undefined || wasm!==undefined) throw new Error('Pass one folder or WASM file. Run releaseproof-setup --help.');
+    const path=positionals[0];
+    if(/\.wasm$/i.test(path)) wasm=path; else source=path;
+  }
+  if(values.diff && wasm) throw new Error('--diff applies only to a source folder.');
+  const report=source?await inspectSource(source):await inspectWasm(wasm);
   if(values.json) console.log(JSON.stringify(report));
   else {
-    console.log('ReleaseProof setup: '+report.status);
-    for(const step of report.steps) console.log('  • '+step);
-    if(report.patch) console.log('\n'+report.patch);
+    const summaries={
+      'example-diff-for-review':'Source patch ready to review (new deployments only).',
+      'manual-source-review':'Manual review needed. No patch was generated.',
+      'interface-candidate':'Expected exports found. On-chain permissions not checked.',
+      'legacy-route-review':'Existing upgrade route needs manual review.',
+      'no-recognized-route':'No supported upgrade route found. No change proposed.',
+    };
+    console.log('ReleaseProof setup: '+summaries[report.status]);
+    if(explicit || values.diff) {
+      for(const step of report.steps) console.log('  • '+step);
+      if(report.patch) console.log('\n'+report.patch);
+    } else if(report.patch) console.log('Add --diff to see the proposed changes.');
     console.log('Read-only. No files modified or transactions sent.');
   }
 }

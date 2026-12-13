@@ -69,3 +69,25 @@ test('malformed module and ambiguous mode stop with a useful error',t=>{
   assert.equal(call('setup','--wasm',file,'--source','other').status,2);
   assert.equal(call('--help').status,0);
 });
+
+test('one folder argument is concise and optional --diff matches the explicit command',t=>{
+  const folder=createSource(t,orig);
+  const result=call(folder);
+  assert.equal(result.status,0,result.stderr);
+  assert.match(result.stdout,/Source patch ready to review/);
+  assert.match(result.stdout,/Add --diff/);
+  assert.doesNotMatch(result.stdout,/--- a\/src/);
+  assert.equal(call(folder,'--diff').stdout,call('setup','--source',folder).stdout);
+  assert.deepEqual(json(call(folder,'--json')),json(call('setup','--source',folder,'--json')));
+  assert.equal(readFileSync(join(folder,'src','lib.rs'),'utf8'),orig);
+});
+
+test('one WASM path with spaces matches the explicit command and cannot request --diff',t=>{
+  const dir=sandbox(t);
+  const path=join(dir,'candidate test.WASM');
+  const fixture=fileURLToPath(new URL('../../web/public/wasm/base.wasm',import.meta.url));
+  writeFileSync(path,readFileSync(fixture));
+  assert.deepEqual(json(call(path,'-j')),json(call('setup','--wasm',path,'--json')));
+  assert.equal(call(path,'--diff').status,2);
+  assert.equal(call(path,dir).status,2);
+});

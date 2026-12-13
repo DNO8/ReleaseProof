@@ -29,7 +29,17 @@ This is a separate setup-only prototype, not the team upgrade CLI. The local
 package exposes `releaseproof-setup` so it does not replace the upgrade CLI
 command `releaseproof`. Nothing from this preview is published to npm.
 
-Run from a checkout with Node.js 22 or newer:
+After installing the setup preview locally, start with one argument:
+
+```sh
+releaseproof-setup ./my-undeployed-contract
+releaseproof-setup ./candidate.wasm
+```
+
+The short form prints a summary. Add `--diff` to view a source patch or
+`--json` for a complete report. This never starts an approval or sends a transaction.
+
+Without installing, run from a checkout with Node.js 22 or newer:
 
 ```sh
 node cli/releaseproof.mjs setup --source ./my-undeployed-contract
