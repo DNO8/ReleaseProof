@@ -1,10 +1,27 @@
 {
   "name": "releaseproof-setup-preview",
-  "version": "0.1.2",
+  "version": "0.2.0-preflight.1",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
-  "bin": { "releaseproof-setup": "./releaseproof.mjs" },
-  "files": ["releaseproof.mjs", "setup-templates"],
-  "scripts": { "test": "node --test" }
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "releaseproof-setup": "./releaseproof.mjs",
+    "releaseproof-preview": "./releaseproof.mjs"
+  },
+  "files": [
+    "releaseproof.mjs",
+    "setup-templates",
+    "upgrade-check.mjs"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "16.4.1"
+  },
+  "bundleDependencies": [
+    "@stellar/stellar-sdk"
+  ]
 }

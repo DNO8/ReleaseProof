@@ -27,7 +27,8 @@ are already public. The external run used two virtual passkeys, not two independ
 
 This is a separate setup-only prototype, not the team upgrade CLI. The local
 package exposes `releaseproof-setup` so it does not replace the upgrade CLI
-command `releaseproof`. Nothing from this preview is published to npm.
+command `releaseproof`. The combined preflight preview also exposes
+`releaseproof-preview`. Neither preview is published to npm.
 
 After installing the setup preview locally, start with one argument:
 
@@ -68,6 +69,24 @@ Optional continuity rehearsal: `bash cli/test/soroban/check-stateful.sh` (Rust
 variant of the template, then checks V1 → V2 with the same client and
 persistent state in the local Soroban VM. It uses SDK mock authorizations, not
 passkeys or a separate team, and submits nothing to Testnet.
+
+### Check a prepared target from the same preview package
+
+```sh
+releaseproof-preview setup --source ./my-undeployed-contract
+releaseproof-preview upgrade ./candidate.wasm
+```
+
+The second command is deliberately **preflight only**. Add a local
+`.releaseproof.json` with exactly `network: "stellar:testnet"`, `contract`
+(the existing contract address), and `activeSha256` (the independently
+reviewed hash already expected there). Do not add keys or credentials.
+The CLI reads the active code from Stellar Testnet, refuses a changed hash
+or a no-op and compares the three upgrade interface signatures against
+the installed WASM. It does not establish administrator authority, safety
+or business-state compatibility. It does not upload, request signatures
+or execute an upgrade. The separately documented team pilot still handles
+the two approvals and transaction.
 
 ## How a team would use it
 
