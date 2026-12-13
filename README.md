@@ -15,6 +15,40 @@ ReleaseProof is a Stellar builder tool for teams that maintain upgradeable smart
 
 The historical run used two distinct test credentials in one browser, not two independent reviewers or devices. If a Testnet reset makes the historical transaction unavailable, the fixture remains a record of the earlier test, not a live proof. The interactive demo can generate a fresh receipt.
 
+### External contract: one evidence page
+
+After building the web app, open `/proof.html` for a no-signing walkthrough of
+the separate December 10 V3 run using Stellar's upgradeable example. Do not
+confuse it with the landing page's V1 → V2 template replay. The [V3 transaction](https://stellar.expert/explorer/testnet/tx/2cb2767e6c811145eb5b7ed185a33af34d656ffca00b299d760b970ae72e3b1e)
+and [Horizon operation](https://horizon-testnet.stellar.org/operations/26542403968106497)
+are already public. The external run used two virtual passkeys, not two independent human reviewers. To independently match the indexed version, successful operation and downloaded hash, run `node web/tools/verify-byo-receipt.mjs`. This is a read-only historical check; unavailable history is not a negative result.
+
+### Read-only setup preview
+
+Run from a checkout with Node.js 22 or newer:
+
+```sh
+node cli/releaseproof.mjs setup --source ./my-undeployed-contract
+node cli/releaseproof.mjs setup --wasm ./deployed.wasm --json
+```
+
+- **New source:** shows a review-only diff for one byte-pinned upstream Stellar
+  example. Other Rust layouts get a manual plan, not a patch. The proposed
+  example changes the constructor; it is not a storage migration for an
+  existing deployment.
+- **Existing WASM:** reports recognizable exports and a SHA-256. A match
+  does not verify the deployed address, argument types, current authority,
+  storage, or whether other routes can also upgrade. Use the existing authorized
+  path only after reviewing those conditions.
+- **No recognized route:** stops without proposing an in-place change. An
+  immutable deployment cannot be made upgradeable at the same address.
+
+> [!IMPORTANT]
+> This preview does not write files, install anything, sign, send a transaction,
+> or publish a public package. It does not replace the team pilot. It is not a
+> compatibility or code safety audit. The optional patch is a starting point for
+> reviewing a fresh example, not a production-ready upgrade.
+
 ## How a team would use it
 
 Imagine a team adding payout receipts to a payments contract that other apps already call. The payout feature is just context: the demo does not process payouts or issue payout receipts.

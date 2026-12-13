@@ -1,0 +1,10 @@
+{
+  "name": "releaseproof-setup-preview",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "bin": { "releaseproof": "./releaseproof.mjs" },
+  "files": ["releaseproof.mjs", "setup-templates"],
+  "scripts": { "test": "node --test" }
+}

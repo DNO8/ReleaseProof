@@ -1,0 +1,23 @@
+:root{color-scheme:dark;background:#15111f;color:#f6f1ff;font:16px/1.6 system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0}
+main{width:min(51rem,100%);margin:auto;padding:1.2rem clamp(1rem,5vw,2rem) 3rem}
+nav,.actions{display:flex;gap:.9rem;align-items:center;flex-wrap:wrap}
+nav{justify-content:space-between}
+header{margin:2.4rem 0 1.5rem}
+h1{font-size:clamp(1.9rem,6vw,3.5rem);letter-spacing:-.04em;line-height:1.06;margin:.4rem 0 .9rem}
+h2{line-height:1.2;margin:0 0 1rem}
+.eyebrow{font-size:.85rem;color:#c9b7fe;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+p{margin:.4rem 0 1rem}
+a{color:#dacaff;text-underline-offset:.2em}
+a:focus-visible,summary:focus-visible{outline:2px solid #adf8d4;outline-offset:4px}
+.steps{padding-inline-start:1.5rem}
+.steps li{padding-inline-start:.45rem}
+.receipt{background:#20182f;border:1px solid #544474;border-radius:1rem;padding:clamp(.9rem,4vw,1.5rem);margin:1rem 0}
+dt{font-size:.9rem;font-weight:650;color:#d8c9f4}
+dd{margin:0 0 .85rem;overflow-wrap:anywhere}
+code{font-size:.92rem;color:#adf8d4}
+.primary{display:inline-block;background:#adf8d4;color:#102019;border-radius:.5rem;padding:.6rem .9rem;font-weight:700;text-decoration:none}
+details{margin-top:.9rem}
+summary{cursor:pointer}
+footer{color:#cdc0df;font-size:.9rem}
