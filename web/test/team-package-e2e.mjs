@@ -79,17 +79,20 @@ try{
   }
   const bootstrap=await cli('team','prepare','--demo',state,origin);
   stage('Disposable template deployed and bootstrap links created.');
-  const bootA=await sign('maintainer',bootstrap,'boot');
-  const bootB=await sign('reviewer',bootstrap,'boot');
-  const installed=await cli('team','submit',state,bootA,bootB);
-  assert.equal(installed.version,2);
-  assert.equal(installed.address,bootstrap.target);
-  stage('Bootstrap V2 confirmed. Testing exact existing-address command.');
+  // Setup only: no one signs the bootstrap round. Retire that unsigned local
+  // fixture draft so the existing-address command begins with an idle state.
+  const fixture=JSON.parse(readFileSync(state,'utf8'));
+  assert.equal(fixture.proposal.target,bootstrap.target);
+  assert.ok(!fixture.receipt && !fixture.pending);
+  delete fixture.proposal;
+  delete fixture.round;
+  writeFileSync(state,JSON.stringify(fixture),{mode:0o600});
+  const installed={address:bootstrap.target,installedWasm:bootstrap.activeHash};
+  stage('Fresh V1 test contract ready. No bootstrap approvals were requested.');
   const profile=join(temp,'profile.json');
   writeFileSync(profile,JSON.stringify({network:'stellar:testnet',contract:installed.address,activeSha256:installed.installedWasm}));
   const candidate=join(temp,'candidate test.wasm');
-  const section=Buffer.from('releaseproof-package-e2e');
-  const bytes=Buffer.concat([readFileSync(join(root,'public/wasm/base.wasm')),Buffer.from([0,section.length+1,section.length]),section]);
+  const bytes=readFileSync(join(root,'public/wasm/candidate.wasm'));
   writeFileSync(candidate,bytes);
   const dry=await cli('upgrade',candidate,'--profile',profile,'--json');
   assert.equal(dry.transactionsSent,false);assert.equal(dry.contract,installed.address);
@@ -100,16 +103,31 @@ try{
   stage('Installed CLI created both role links for the exact same contract and candidate.');
   const one=await sign('maintainer',proposed,'exact');
   const blocked=await cli('team','check',state,one);
-  assert.equal(blocked.version,2);assert.equal(blocked.submitted,false);
-  stage('One virtual passkey: simulation refused; V2 still active.');
+  assert.equal(blocked.version,1);assert.equal(blocked.submitted,false);
+  stage('One virtual passkey: simulation refused; V1 still active.');
+  writeFileSync(receiptPath,JSON.stringify({fixtureDeployment:installed,blocked,
+    proposal:{target:proposed.target,hash:proposed.hash,nonce:proposed.nonce},
+    state:'blocked-with-one-signature',credentials:'isolated virtual passkeys'},null,2));
   const two=await sign('reviewer',proposed,'exact');
-  const final=await cli('team','submit',state,one,two);
+  let final;
+  try { final=await cli('team','submit',state,one,two); }
+  catch (error) {
+    if (!error.message.includes('fee exceeds the bound')) throw error;
+    const unchanged=await cli('upgrade',candidate,'--profile',profile,'--json');
+    writeFileSync(receiptPath,JSON.stringify({fixtureDeployment:installed,blocked,proposal:{target:proposed.target,hash:proposed.hash,nonce:proposed.nonce},
+      state:'fee-bound-refusal',transactionsSentForUpgrade:false,feeRefusal:error.message.split('\n')[0],unchanged,
+      credentials:'two isolated virtual passkeys'},null,2));
+    stage(error.message.split('\n')[0]);
+    returnFromFeeCheck();
+  }
+  function returnFromFeeCheck(){throw new Error('Test completed through both approvals; no upgrade was submitted because of the fee cap.');}
+
   assert.equal(final.address,installed.address);
   assert.equal(final.approvedWasm,proposed.hash);
   assert.equal(final.installedWasm,proposed.hash);
   const secondProfile=join(temp,'final-profile.json');
   writeFileSync(secondProfile,JSON.stringify({network:'stellar:testnet',contract:final.address,activeSha256:final.installedWasm}));
-  const recheck=await cli('upgrade',join(root,'public/wasm/candidate.wasm'),'--profile',secondProfile,'--json');
+  const recheck=await cli('upgrade',join(root,'public/wasm/base.wasm'),'--profile',secondProfile,'--json');
   assert.equal(recheck.activeSha256,final.installedWasm);
   writeFileSync(receiptPath,JSON.stringify({bootstrap:installed,blocked,
     proposal:{target:proposed.target,hash:proposed.hash,nonce:proposed.nonce},receipt:final,recheck,

@@ -52,7 +52,7 @@ async function send(op,max=50000000n,previewMode="enforce") {
   const sim=await rpc.simulateTransaction(raw,undefined,previewMode,true);
   const ret=result(sim).retval;
   const signed=assembleTransaction(raw,sim).build();
-  if (BigInt(signed.fee)>max) throw new Error("Testnet fee exceeds the bound.");
+  if (BigInt(signed.fee)>max) throw new Error("Testnet fee exceeds the bound: estimated "+signed.fee+" stroops, limit "+max+" stroops. No transaction submitted.");
   signed.sign(payer);
   const hash=signed.hash().toString("hex");
   state.pending=hash;

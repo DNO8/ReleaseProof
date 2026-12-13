@@ -72,8 +72,8 @@ From `web/`, run `npm test` and `npm run build:hosted`. Serve the build with `py
 
 `team-package-e2e.mjs` is opt-in and uses two Chromium virtual
 authenticators, not two people. It bootstraps one disposable Testnet contract,
-then calls the installed CLI's short command to prepare a second candidate
-for the same address. It checks the two links, refusal of a one-role
+retires the unsigned bootstrap draft locally, then calls the installed CLI's
+short command to prepare the candidate for the existing address. It checks the two links, refusal of a one-role
 simulation, and the final receipt plus a separate read of the installed bytes.
 The extra candidate is a fixture. The test does not use real funds, external
 notifications, or existing accounts. It saves no private links in its receipt.
