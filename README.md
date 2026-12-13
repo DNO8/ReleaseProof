@@ -25,6 +25,10 @@ are already public. The external run used two virtual passkeys, not two independ
 
 ### Read-only setup preview
 
+This is a separate setup-only prototype, not the team upgrade CLI. The local
+package exposes `releaseproof-setup` so it does not replace the upgrade CLI
+command `releaseproof`. Nothing from this preview is published to npm.
+
 Run from a checkout with Node.js 22 or newer:
 
 ```sh

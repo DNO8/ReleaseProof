@@ -6,9 +6,9 @@ import { parseArgs } from 'node:util';
 
 const help = `ReleaseProof · read-only setup preview
 
-  releaseproof setup --source ./my-contract
-  releaseproof setup --wasm ./deployed.wasm
-  releaseproof setup --source ./my-contract --json
+  releaseproof-setup setup --source ./my-contract
+  releaseproof-setup setup --wasm ./deployed.wasm
+  releaseproof-setup setup --source ./my-contract --json
 
 --source is for a contract that has NOT been deployed. The pinned Stellar
 Rust example gets a review-only diff; other sources get a manual plan.
@@ -72,7 +72,7 @@ async function inspectWasm(path) {
 }
 async function main(argv) {
   if (!argv.length || (argv.length===1 && ['-h','--help','help'].includes(argv[0]))) { console.log(help); return; }
-  if (argv[0]!=='setup') throw new Error('Unknown command. Run releaseproof --help.');
+  if (argv[0]!=='setup') throw new Error('Unknown command. Run releaseproof-setup --help.');
   const {values}=parseArgs({args:argv.slice(1),options:{source:{type:'string'},wasm:{type:'string'},json:{type:'boolean'},help:{type:'boolean',short:'h'}}});
   if(values.help) { console.log(help); return; }
   if(Boolean(values.source)===Boolean(values.wasm)) throw new Error('Choose exactly one of --source or --wasm.');
