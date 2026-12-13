@@ -77,16 +77,41 @@ releaseproof-preview setup --source ./my-undeployed-contract
 releaseproof-preview upgrade ./candidate.wasm
 ```
 
-The second command is deliberately **preflight only**. Add a local
+The second command is **preflight only by default**. Add a local
 `.releaseproof.json` with exactly `network: "stellar:testnet"`, `contract`
 (the existing contract address), and `activeSha256` (the independently
 reviewed hash already expected there). Do not add keys or credentials.
 The CLI reads the active code from Stellar Testnet, refuses a changed hash
 or a no-op and compares the three upgrade interface signatures against
 the installed WASM. It does not establish administrator authority, safety
-or business-state compatibility. It does not upload, request signatures
-or execute an upgrade. The separately documented team pilot still handles
-the two approvals and transaction.
+or business-state compatibility. The default command does not upload,
+request signatures or execute an upgrade.
+
+### Prepare private review links on Testnet
+
+After the maintainer and reviewer have enrolled as described in the
+[team pilot](web/TEAM-PILOT.md), use the same installed preview:
+
+```sh
+releaseproof-preview upgrade ./candidate.wasm --prepare --state ./team.state --origin https://signer.example
+```
+
+This explicitly authorizes preparation on **Testnet** only. The command
+rechecks both hashes and always targets the existing contract pinned in the
+profile. It can upload the candidate bytes, then returns distinct private URLs
+for the two roles. It never deploys a replacement or executes this upgrade.
+Send the appropriate link privately and collect the two approval files.
+Use `releaseproof-preview team check STATE MAINTAINER_FILE` for the single-role
+simulation, then explicitly run
+`releaseproof-preview team submit STATE MAINTAINER_FILE REVIEWER_FILE`.
+The transaction receipt includes the verified installed hash. No automatic
+notification, production use or real funds.
+
+To build the Team preview archive with the existing scoped engine and the
+locked dependency bundle, run `npm --prefix cli run pack:team -- /path/to/output`.
+Plain `npm pack` from a checkout does not stage the Team engine. Keep your
+Testnet state file outside the repository and never share it or sign with
+two roles as one human in a real team review.
 
 ## How a team would use it
 

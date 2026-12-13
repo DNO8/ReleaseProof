@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { open } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import { runTeam } from './team-engine.mjs';
 import { Address, Networks, StrKey, xdr } from '@stellar/stellar-sdk';
 import { Spec } from '@stellar/stellar-sdk/contract';
 import { Server } from '@stellar/stellar-sdk/rpc';
@@ -10,7 +11,10 @@ const RPC = 'https://soroban-testnet.stellar.org';
 const hex64 = /^[a-f0-9]{64}$/;
 const sha = data => createHash('sha256').update(data).digest('hex');
 const required = ['nonce','version','upgrade_public'];
-const usage = 'releaseproof-preview upgrade ./candidate.wasm [--profile .releaseproof.json] [--json]\nRead-only: verify a prepared Testnet target and candidate. This command does not enroll, sign, upload or send.';
+const usage = `releaseproof-preview upgrade ./candidate.wasm [--profile .releaseproof.json] [--json]
+Read-only unless you explicitly pass --prepare --state FILE --origin URL.
+Prepare can upload the candidate on Testnet and gives you two private review links.
+It never executes the upgrade. Use the team submit command with both approvals.`;
 async function file(path, max) {
   const handle=await open(path,'r');
   try {
@@ -73,11 +77,19 @@ export async function assessUpgrade(rawProfile,candidate,lookup=readTarget) {
 }
 export async function upgradeCheck(argv) {
   const {positionals,values}=parseArgs({args:argv,allowPositionals:true,options:{json:{type:'boolean',short:'j'},
-    profile:{type:'string'},help:{type:'boolean',short:'h'}}});
+    profile:{type:'string'},prepare:{type:'boolean'},state:{type:'string'},origin:{type:'string'},
+    help:{type:'boolean',short:'h'}}});
   if(values.help||!argv.length){console.log(usage);return;}
   if(positionals.length!==1 || !/\.wasm$/i.test(positionals[0]))throw new Error(usage);
+  if(values.prepare && (!values.state||!values.origin))throw new Error('Prepare needs --state and --origin.');
+  if(!values.prepare && (values.state!==undefined||values.origin!==undefined))throw new Error('State and origin are only used with explicit --prepare.');
   const profile=JSON.parse(await file(resolve(values.profile??'.releaseproof.json'),4096));
-  const result=await assessUpgrade(profile,await file(resolve(positionals[0]),128*1024));
+  const candidate=resolve(positionals[0]);
+  const result=await assessUpgrade(profile,await file(candidate,128*1024));
+  if(values.prepare) {
+    return runTeam(['prepare-existing',resolve(values.state),values.origin,'--wasm',candidate,
+      '--contract',result.contract,result.activeSha256,result.candidateSha256]);
+  }
   if(values.json)console.log(JSON.stringify(result));
   else {
     console.log('Testnet preflight passed at ledger '+result.ledger);

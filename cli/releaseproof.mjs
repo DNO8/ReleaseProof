@@ -10,7 +10,7 @@ const help = `ReleaseProof · read-only setup preview
   releaseproof-setup ./candidate.wasm  Inspect one compiled contract
   releaseproof-setup . --diff          Show the proposed source patch
   releaseproof-setup . --json          Machine-readable report
-  releaseproof-preview upgrade --help  Read-only Testnet preflight
+  releaseproof-preview upgrade --help  Testnet preflight and review links
 
 Source mode is for a contract that has NOT been deployed. The pinned Stellar
 Rust example gets a review-only diff; other sources get a manual plan.
@@ -75,6 +75,7 @@ async function inspectWasm(path) {
 }
 async function main(argv) {
   if (!argv.length || (argv.length===1 && ['-h','--help','help'].includes(argv[0]))) { console.log(help); return; }
+  if(argv[0]==='team') return (await import('./team-engine.mjs')).teamCommand(argv.slice(1));
   if(argv[0]==='upgrade') return (await import('./upgrade-check.mjs')).upgradeCheck(argv.slice(1));
   const explicit=argv[0]==='setup';
   const {values,positionals}=parseArgs({
