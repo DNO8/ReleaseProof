@@ -49,6 +49,12 @@ node cli/releaseproof.mjs setup --wasm ./deployed.wasm --json
 > compatibility or code safety audit. The optional patch is a starting point for
 > reviewing a fresh example, not a production-ready upgrade.
 
+Optional continuity rehearsal: `bash cli/test/soroban/check-stateful.sh` (Rust
+1.92, `wasm32v1-none`, Node 22+). It builds two real WASMs from a synthetic
+variant of the template, then checks V1 → V2 with the same client and
+persistent state in the local Soroban VM. It uses SDK mock authorizations, not
+passkeys or a separate team, and submits nothing to Testnet.
+
 ## How a team would use it
 
 Imagine a team adding payout receipts to a payments contract that other apps already call. The payout feature is just context: the demo does not process payouts or issue payout receipts.
