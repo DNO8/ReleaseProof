@@ -15,6 +15,17 @@ ReleaseProof is a Stellar builder tool for teams that maintain upgradeable smart
 
 The historical run used two distinct test credentials in one browser, not two independent reviewers or devices. If a Testnet reset makes the historical transaction unavailable, the fixture remains a record of the earlier test, not a live proof. The interactive demo can generate a fresh receipt.
 
+### Historical proof · external Stellar contract
+
+After building the web app locally, open `/proof.html` to see the separate
+December 10 Testnet upgrade of Stellar's upgradeable example. This is a
+read-only historical record with two virtual passkeys, not the main demo,
+a fresh upgrade, or a test with two people. Open the
+[recorded transaction](https://stellar.expert/explorer/testnet/tx/2cb2767e6c811145eb5b7ed185a33af34d656ffca00b299d760b970ae72e3b1e)
+or run `node web/tools/verify-byo-receipt.mjs` from this repository's root
+to compare the indexed WASM, operation and hash. The check requires its
+Testnet history providers to still have the records.
+
 ## How a team would use it
 
 Imagine a team adding payout receipts to a payments contract that other apps already call. The payout feature is just context: the demo does not process payouts or issue payout receipts.
