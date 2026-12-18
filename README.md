@@ -41,6 +41,8 @@ The [team pilot](web/TEAM-PILOT.md) lets a maintainer prepare a compatible upgra
 
 In a [separate Testnet run](https://stellar.expert/explorer/testnet/tx/55abc16865e5117aeb24a0e2ac425a29c872f711e4b53e8ca920ed7f77749186), two independent browser profiles with virtual passkeys upgraded a disposable contract with a WASM supplied by file. The installed hash matched, and one fresh approval still could not authorize a subsequent upgrade. This was an automated pilot, not a physical two-person or notification-delivery test.
 
+The [hosted review recovery candidate](web/review-recovery/README.md) documents and tests link rotation and retry after an interrupted CLI request. It is not wired to the public demo.
+
 ## Try the live Testnet flow
 
 The [demo](https://releaseproof-stellar.vercel.app/) opens in English. Choose **Español** in the language selector or open the [Spanish version](https://releaseproof-stellar.vercel.app/?lang=es). Choose **See real proof · no setup** for the read-only evidence, or **Try both roles with passkeys** to run both roles in one browser. The live demo uses a temporary fee payer, not a personal wallet or real funds.
