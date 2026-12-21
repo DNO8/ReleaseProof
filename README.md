@@ -6,6 +6,8 @@ ReleaseProof helps teams upgrading Soroban contracts prevent a file swap after c
 
 [Try the app without signing](https://releaseproof-stellar.vercel.app/#playground) · [Demo video (2:15, MP4)](https://raw.githubusercontent.com/DNO8/ReleaseProof/main/presentation/ReleaseProof-demo.mp4) · [Pitch deck (PDF)](presentation/ReleaseProof.pdf)
 
+**Builder tools:** [Offline setup CLI on npm](https://www.npmjs.com/package/releaseproof-setup-preview) · [ZK proof in a local Soroban VM](zk/RESULT.md)
+
 **Stellar Testnet:** [Inspect the receipt](https://releaseproof-stellar.vercel.app/#evidence) · [Transaction](https://stellar.expert/explorer/testnet/tx/1ab73dc8e22aa080375ed97700161b090332ce683ef792729aff3c62f4644984) · [Contract](https://stellar.expert/explorer/testnet/contract/CBEIMXI3HCLQITSWECTIW4QD6PSCTSGH67NBH77L5HFHWB6X3SJV2ZR5)
 
 [![Browser simulation: a different WASM hash blocks the upgrade and requires two new approvals.](presentation/blocked.png)](https://releaseproof-stellar.vercel.app/#playground)
@@ -21,6 +23,16 @@ ReleaseProof helps teams upgrading Soroban contracts prevent a file swap after c
 **Check the separate Testnet run.** In the [recorded run](web/evidence/vercel-testnet.json), one authorization failed simulation without a broadcast. With two approvals, ledger **6100670** recorded an upgrade at the same address. The installed WASM matched the approved SHA-256. Approvals bind the network, contract, proposal nonce and file hash. [Verify the result independently](#verify-the-result).
 
 The historical run used different builds and two distinct test credentials in one browser, not two independent reviewers or devices. If Testnet resets, the record remains evidence of that run, not of the current contract state.
+
+## Try the published setup CLI
+
+[releaseproof-setup-preview@0.2.0-setup.3](https://www.npmjs.com/package/releaseproof-setup-preview/v/0.2.0-setup.3) helps a developer review the upgrade policy **before a first deployment**. With Node.js 22+, run this from a test contract directory:
+
+```sh
+npx --yes releaseproof-setup-preview@0.2.0-setup.3 .
+```
+
+The first run may download the package. The CLI inspects the directory offline without changing the contract. Add `--diff` to preview the patch for an exact supported Stellar starter or OpenZeppelin Ownable example. Other sources get a manual review plan. This preview does not sign, deploy or change an existing on-chain contract.
 
 ## How a team would use it
 
@@ -57,8 +69,10 @@ The [demo](https://releaseproof-stellar.vercel.app/) opens in English. Choose **
 3. Approve as the maintainer and select **Check what happens with one approval**. Soroban refuses the simulation, the contract stays in v1, and no upgrade transaction is sent.
 4. Approve as the reviewer and select **Run upgrade with two approvals**. On the hosted demo, review the upgrade fee before choosing **Confirm and send**. The receipt keeps both approvals, the observed version change, the verified WASM and the explorer link together.
 
-> [!IMPORTANT]
-> **Testnet and local ZK are separate results.** The hosted flow makes both smart-wallet approvals visible on Stellar Testnet. The private flow verified actual two-passkey approvals with a real ZK proof and changed the WASM in a **local Soroban VM**; it is not deployed or runnable from the public demo. Two test credentials are not proof that two people independently reviewed the code.
+## Two ways to check the evidence
+
+- **Passkey Kit on Stellar Testnet:** [Ledger 6100670](web/evidence/vercel-testnet.json) records the public upgrade result. The two wallet authorizations were visible on-chain. This was not a ZK transaction.
+- **ZK on Soroban, local VM only:** Two distinct test credentials approved the same proposal in a separate experiment, not the hosted demo. A Soroban verifier running as WASM accepted a **384-byte proof** without receiving the individual signatures. Changing the candidate or replaying the proof failed. See the [proof measurements](zk/RESULT.md) and [local upgrade receipt](evidence/private-soroban-vm.json). The setup was disposable and must not be used on a network.
 
 ## Verify the result
 
