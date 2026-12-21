@@ -4,7 +4,7 @@
 
 ReleaseProof helps teams upgrading Soroban contracts prevent a file swap after code review. A maintainer and reviewer approve the same WASM file with separate passkeys. The contract checks both approvals before installing it. An AI assistant can suggest code, but never signs.
 
-[Try the app without signing](https://releaseproof-stellar.vercel.app/#playground) · [Demo video (2:15, MP4)](https://raw.githubusercontent.com/DNO8/ReleaseProof/main/presentation/ReleaseProof-demo.mp4) · [Pitch deck (PDF)](presentation/ReleaseProof.pdf)
+[Try the app without signing](https://releaseproof-stellar.vercel.app/#playground) · [Demo video (0:59, MP4)](https://raw.githubusercontent.com/DNO8/ReleaseProof/main/presentation/ReleaseProof-demo.mp4) · [Pitch deck (PDF)](presentation/ReleaseProof.pdf)
 
 **Builder tools:** [Offline setup CLI on npm](https://www.npmjs.com/package/releaseproof-setup-preview) · [ZK proof in a local Soroban VM](zk/RESULT.md)
 
