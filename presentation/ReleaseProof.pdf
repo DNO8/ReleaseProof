@@ -1,0 +1,312 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 8 /Kids [8 0 R 10 0 R 12 0 R 14 0 R 16 0 R 19 0 R 22 0 R 26 0 R] >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold >>
+endobj
+6 0 obj
+<< /Type /Annot /Subtype /Link /Rect [50 54 273 105] /Border [0 0 0] /A << /S /URI /URI (https://releaseproof-stellar.vercel.app/#playground) >> >>
+endobj
+7 0 obj
+<< /Length 1722 >>
+stream
+0.0627 0.0667 0.0706 rg 0 0 960 540 re f
+0.6078 0.9608 0.7725 RG 3.355 w 1 J 1 j 52.49 503.19 m 59.81 503.19 l 67.13 495.26 l 80.55 508.68 l S
+0.6078 0.9608 0.7725 RG 3.355 w 1 J 1 j 52.49 493.43 m 59.2 493.43 l 67.13 485.5 l 80.55 498.92 l S
+BT /F2 21 Tf 0.9569 0.9608 0.9569 rg 93 488 Td (ReleaseProof) Tj ET
+BT /F3 15 Tf 0.6078 0.9608 0.7725 rg 677 490 Td (  STELLAR / SOROBAN) Tj ET
+BT /F3 15 Tf 0.7294 0.7686 0.7529 rg 871 490 Td (01/8) Tj ET
+0.2039 0.2275 0.2314 rg 50 460 860 1 re f
+0.6078 0.9608 0.7725 rg 50 460 107.5 2 re f
+0.0980 0.1333 0.1176 RG 22 w 1 J 1 j 675 340 m 723 340 l 771 288 l 859 376 l S
+0.0980 0.1333 0.1176 RG 22 w 1 J 1 j 675 276 m 719 276 l 771 224 l 859 312 l S
+0.1255 0.2196 0.1686 RG 22 w 1 J 1 j 675 312 m 723 312 l 771 260 l 859 348 l S
+0.1255 0.2196 0.1686 RG 22 w 1 J 1 j 675 248 m 719 248 l 771 196 l 859 284 l S
+0.1922 0.3255 0.2431 RG 22 w 1 J 1 j 675 284 m 723 284 l 771 232 l 859 320 l S
+0.1922 0.3255 0.2431 RG 22 w 1 J 1 j 675 220 m 719 220 l 771 168 l 859 256 l S
+0.6078 0.9608 0.7725 RG 22 w 1 J 1 j 675 256 m 723 256 l 771 204 l 859 292 l S
+0.6078 0.9608 0.7725 RG 22 w 1 J 1 j 675 192 m 719 192 l 771 140 l 859 228 l S
+BT /F2 67 Tf 0.9569 0.9608 0.9569 rg 50 339 Td (Deploy exactly) Tj ET
+BT /F2 62 Tf 0.6078 0.9608 0.7725 rg 50 265 Td (what you approved.) Tj ET
+BT /F1 26 Tf 0.9569 0.9608 0.9569 rg 52 193 Td (Two people approve one exact file) Tj ET
+BT /F1 26 Tf 0.9569 0.9608 0.9569 rg 52 160 Td (for a Soroban contract upgrade.) Tj ET
+0.6078 0.9608 0.7725 rg 50 54 223 51 re f
+BT /F2 19 Tf 0.0627 0.0667 0.0706 rg 68 72 Td (Try the simulation) Tj ET
+0.0627 0.0667 0.0706 RG 2 w 1 J 1 j 238 73 m 252 87 l 252 75 l S
+0.0627 0.0667 0.0706 RG 2 w 1 J 1 j 240 87 m 252 87 l S
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 960 540] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 7 0 R /Annots [6 0 R] >>
+endobj
+9 0 obj
+<< /Length 1514 >>
+stream
+0.0627 0.0667 0.0706 rg 0 0 960 540 re f
+0.6078 0.9608 0.7725 RG 3.355 w 1 J 1 j 52.49 503.19 m 59.81 503.19 l 67.13 495.26 l 80.55 508.68 l S
+0.6078 0.9608 0.7725 RG 3.355 w 1 J 1 j 52.49 493.43 m 59.2 493.43 l 67.13 485.5 l 80.55 498.92 l S
+BT /F2 21 Tf 0.9569 0.9608 0.9569 rg 93 488 Td (ReleaseProof) Tj ET
+BT /F3 15 Tf 0.6078 0.9608 0.7725 rg 677 490 Td (            PROBLEM) Tj ET
+BT /F3 15 Tf 0.7294 0.7686 0.7529 rg 871 490 Td (02/8) Tj ET
+0.2039 0.2275 0.2314 rg 50 460 860 1 re f
+0.6078 0.9608 0.7725 rg 50 460 215 2 re f
+BT /F2 43 Tf 0.9569 0.9608 0.9569 rg 50 385 Td (What if the file changes after review?) Tj ET
+0.1020 0.1176 0.1176 rg 50 127 420 205 re f
+0.6078 0.9608 0.7725 rg 50 329 420 3 re f
+BT /F3 16 Tf 0.6078 0.9608 0.7725 rg 72 294 Td (REVIEW) Tj ET
+BT /F2 31 Tf 0.9569 0.9608 0.9569 rg 72 249 Td (Build A) Tj ET
+BT /F1 20 Tf 0.7294 0.7686 0.7529 rg 72 206 Td (The reviewer checks the proposed) Tj ET
+BT /F1 20 Tf 0.7294 0.7686 0.7529 rg 72 178 Td (change and approves the file.) Tj ET
+0.1020 0.1176 0.1176 rg 490 127 420 205 re f
+1.0000 0.7294 0.5725 rg 490 329 420 3 re f
+BT /F3 16 Tf 1.0000 0.7294 0.5725 rg 512 294 Td (DEPLOYMENT) Tj ET
+BT /F2 31 Tf 0.9569 0.9608 0.9569 rg 512 249 Td (Build B) Tj ET
+BT /F1 20 Tf 0.7294 0.7686 0.7529 rg 512 206 Td (Someone swaps in a different WASM) Tj ET
+BT /F1 20 Tf 0.7294 0.7686 0.7529 rg 512 178 Td (file under the same name.) Tj ET
+BT /F2 25 Tf 0.9569 0.9608 0.9569 rg 50 63 Td (A code review alone cannot tell you which bytes went live.) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 960 540] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 9 0 R /Annots [] >>
+endobj
+11 0 obj
+<< /Length 1564 >>
+stream
+0.0627 0.0667 0.0706 rg 0 0 960 540 re f
+0.6078 0.9608 0.7725 RG 3.355 w 1 J 1 j 52.49 503.19 m 59.81 503.19 l 67.13 495.26 l 80.55 508.68 l S
+0.6078 0.9608 0.7725 RG 3.355 w 1 J 1 j 52.49 493.43 m 59.2 493.43 l 67.13 485.5 l 80.55 498.92 l S
+BT /F2 21 Tf 0.9569 0.9608 0.9569 rg 93 488 Td (ReleaseProof) Tj ET
+BT /F3 15 Tf 0.6078 0.9608 0.7725 rg 677 490 Td (           AUDIENCE) Tj ET
+BT /F3 15 Tf 0.7294 0.7686 0.7529 rg 871 490 Td (03/8) Tj ET
+0.2039 0.2275 0.2314 rg 50 460 860 1 re f
+0.6078 0.9608 0.7725 rg 50 460 322.5 2 re f
+BT /F2 43 Tf 0.9569 0.9608 0.9569 rg 50 385 Td (For teams upgrading live contracts) Tj ET
+0.1020 0.1176 0.1176 rg 50 127 420 205 re f
+0.6078 0.9608 0.7725 rg 50 329 420 3 re f
+BT /F3 16 Tf 0.6078 0.9608 0.7725 rg 72 294 Td (01 / MAINTAINER) Tj ET
+BT /F2 31 Tf 0.9569 0.9608 0.9569 rg 72 249 Td (Prepare the release) Tj ET
+BT /F1 20 Tf 0.7294 0.7686 0.7529 rg 72 206 Td (Build the next version and share) Tj ET
+BT /F1 20 Tf 0.7294 0.7686 0.7529 rg 72 178 Td (its fingerprint with the reviewer.) Tj ET
+0.1020 0.1176 0.1176 rg 490 127 420 205 re f
+0.6078 0.9608 0.7725 rg 490 329 420 3 re f
+BT /F3 16 Tf 0.6078 0.9608 0.7725 rg 512 294 Td (02 / REVIEWER) Tj ET
+BT /F2 31 Tf 0.9569 0.9608 0.9569 rg 512 249 Td (Check independently) Tj ET
+BT /F1 20 Tf 0.7294 0.7686 0.7529 rg 512 206 Td (Compare the file and target against) Tj ET
+BT /F1 20 Tf 0.7294 0.7686 0.7529 rg 512 178 Td (your own records before signing.) Tj ET
+BT /F2 24 Tf 0.9569 0.9608 0.9569 rg 50 63 Td (A coding assistant can inspect the proposal. It never signs.) Tj ET
+endstream
+endobj
+12 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 960 540] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 11 0 R /Annots [] >>
+endobj
+13 0 obj
+<< /Length 1764 >>
+stream
+0.0627 0.0667 0.0706 rg 0 0 960 540 re f
+0.6078 0.9608 0.7725 RG 3.355 w 1 J 1 j 52.49 503.19 m 59.81 503.19 l 67.13 495.26 l 80.55 508.68 l S
+0.6078 0.9608 0.7725 RG 3.355 w 1 J 1 j 52.49 493.43 m 59.2 493.43 l 67.13 485.5 l 80.55 498.92 l S
+BT /F2 21 Tf 0.9569 0.9608 0.9569 rg 93 488 Td (ReleaseProof) Tj ET
+BT /F3 15 Tf 0.6078 0.9608 0.7725 rg 677 490 Td (           SOLUTION) Tj ET
+BT /F3 15 Tf 0.7294 0.7686 0.7529 rg 871 490 Td (04/8) Tj ET
+0.2039 0.2275 0.2314 rg 50 460 860 1 re f
+0.6078 0.9608 0.7725 rg 50 460 430 2 re f
+BT /F2 43 Tf 0.9569 0.9608 0.9569 rg 50 385 Td (Both approvals follow the file) Tj ET
+BT /F1 21 Tf 0.7294 0.7686 0.7529 rg 50 339 Td (Each approval covers the network, contract, proposal nonce and WASM SHA-256.) Tj ET
+0.1020 0.1176 0.1176 rg 50 123 268 166 re f
+BT /F3 15 Tf 1.0000 0.7294 0.5725 rg 67 257 Td (ORIGINAL) Tj ET
+BT /F2 56 Tf 1.0000 0.7294 0.5725 rg 67 189 Td (1 / 2) Tj ET
+BT /F1 19 Tf 0.9569 0.9608 0.9569 rg 67 149 Td (Upgrade blocked) Tj ET
+0.7294 0.7686 0.7529 RG 3 w 1 J 1 j 327 214 m 335 206 l 327 198 l S
+0.1020 0.1176 0.1176 rg 346 123 268 166 re f
+BT /F3 15 Tf 1.0000 0.7294 0.5725 rg 363 257 Td (SWAPPED FILE) Tj ET
+BT /F2 56 Tf 1.0000 0.7294 0.5725 rg 363 189 Td (0 / 2) Tj ET
+BT /F1 19 Tf 0.9569 0.9608 0.9569 rg 363 149 Td (No approvals carry over) Tj ET
+0.7294 0.7686 0.7529 RG 3 w 1 J 1 j 623 214 m 631 206 l 623 198 l S
+0.1020 0.1176 0.1176 rg 642 123 268 166 re f
+BT /F3 15 Tf 0.6078 0.9608 0.7725 rg 659 257 Td (ORIGINAL RESTORED) Tj ET
+BT /F2 56 Tf 0.6078 0.9608 0.7725 rg 659 189 Td (2 / 2) Tj ET
+BT /F1 19 Tf 0.9569 0.9608 0.9569 rg 659 149 Td (Reviewer adds approval) Tj ET
+BT /F2 23 Tf 0.9569 0.9608 0.9569 rg 50 62 Td (The contract requires both accounts to authorize the same proposal.) Tj ET
+endstream
+endobj
+14 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 960 540] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 13 0 R /Annots [] >>
+endobj
+15 0 obj
+<< /Length 1552 >>
+stream
+0.0627 0.0667 0.0706 rg 0 0 960 540 re f
+0.6078 0.9608 0.7725 RG 3.355 w 1 J 1 j 52.49 503.19 m 59.81 503.19 l 67.13 495.26 l 80.55 508.68 l S
+0.6078 0.9608 0.7725 RG 3.355 w 1 J 1 j 52.49 493.43 m 59.2 493.43 l 67.13 485.5 l 80.55 498.92 l S
+BT /F2 21 Tf 0.9569 0.9608 0.9569 rg 93 488 Td (ReleaseProof) Tj ET
+BT /F3 15 Tf 0.6078 0.9608 0.7725 rg 677 490 Td (        WHY STELLAR) Tj ET
+BT /F3 15 Tf 0.7294 0.7686 0.7529 rg 871 490 Td (05/8) Tj ET
+0.2039 0.2275 0.2314 rg 50 460 860 1 re f
+0.6078 0.9608 0.7725 rg 50 460 537.5 2 re f
+BT /F2 43 Tf 0.9569 0.9608 0.9569 rg 50 385 Td (Soroban enforces the rule on-chain) Tj ET
+0.2039 0.2275 0.2314 rg 50 342 860 1 re f
+BT /F3 20 Tf 0.6078 0.9608 0.7725 rg 50 296 Td (01) Tj ET
+BT /F2 23 Tf 0.9569 0.9608 0.9569 rg 109 296 Td (Authorize) Tj ET
+BT /F1 21 Tf 0.7294 0.7686 0.7529 rg 325 296 Td (The contract checks both accounts before installing.) Tj ET
+0.2039 0.2275 0.2314 rg 50 259 860 1 re f
+BT /F3 20 Tf 0.6078 0.9608 0.7725 rg 50 213 Td (02) Tj ET
+BT /F2 23 Tf 0.9569 0.9608 0.9569 rg 109 213 Td (Upgrade) Tj ET
+BT /F1 21 Tf 0.7294 0.7686 0.7529 rg 325 213 Td (Soroban replaces the code at the same address.) Tj ET
+0.2039 0.2275 0.2314 rg 50 176 860 1 re f
+BT /F3 20 Tf 0.6078 0.9608 0.7725 rg 50 130 Td (03) Tj ET
+BT /F2 23 Tf 0.9569 0.9608 0.9569 rg 109 130 Td (Verify) Tj ET
+BT /F1 21 Tf 0.7294 0.7686 0.7529 rg 325 130 Td (Compare the installed bytes with the approved hash.) Tj ET
+BT /F2 21 Tf 0.6078 0.9608 0.7725 rg 50 51 Td (The contract needs a compatible upgrade path with no bypass.) Tj ET
+endstream
+endobj
+16 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 960 540] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 15 0 R /Annots [] >>
+endobj
+17 0 obj
+<< /Type /Annot /Subtype /Link /Rect [50 31 335 70] /Border [0 0 0] /A << /S /URI /URI (https://releaseproof-stellar.vercel.app/#evidence) >> >>
+endobj
+18 0 obj
+<< /Length 1844 >>
+stream
+0.0627 0.0667 0.0706 rg 0 0 960 540 re f
+0.6078 0.9608 0.7725 RG 3.355 w 1 J 1 j 52.49 503.19 m 59.81 503.19 l 67.13 495.26 l 80.55 508.68 l S
+0.6078 0.9608 0.7725 RG 3.355 w 1 J 1 j 52.49 493.43 m 59.2 493.43 l 67.13 485.5 l 80.55 498.92 l S
+BT /F2 21 Tf 0.9569 0.9608 0.9569 rg 93 488 Td (ReleaseProof) Tj ET
+BT /F3 15 Tf 0.6078 0.9608 0.7725 rg 677 490 Td (         VALIDATION) Tj ET
+BT /F3 15 Tf 0.7294 0.7686 0.7529 rg 871 490 Td (06/8) Tj ET
+0.2039 0.2275 0.2314 rg 50 460 860 1 re f
+0.6078 0.9608 0.7725 rg 50 460 645 2 re f
+BT /F2 43 Tf 0.9569 0.9608 0.9569 rg 50 385 Td (What happened on Stellar Testnet?) Tj ET
+0.1020 0.1176 0.1176 rg 50 127 420 205 re f
+0.7294 0.7686 0.7529 rg 50 329 420 3 re f
+BT /F3 16 Tf 0.7294 0.7686 0.7529 rg 72 294 Td (LOCAL SIMULATION) Tj ET
+BT /F2 31 Tf 0.9569 0.9608 0.9569 rg 72 249 Td (No transaction) Tj ET
+BT /F1 20 Tf 0.7294 0.7686 0.7529 rg 72 206 Td (The replacement had no approvals.) Tj ET
+BT /F1 20 Tf 0.7294 0.7686 0.7529 rg 72 178 Td (The original kept its first approval.) Tj ET
+BT /F1 20 Tf 0.7294 0.7686 0.7529 rg 72 150 Td (No WASM ran in the browser.) Tj ET
+0.1020 0.1176 0.1176 rg 490 127 420 205 re f
+0.6078 0.9608 0.7725 rg 490 329 420 3 re f
+BT /F3 16 Tf 0.6078 0.9608 0.7725 rg 512 294 Td (HISTORICAL TESTNET RUN) Tj ET
+BT /F2 31 Tf 0.9569 0.9608 0.9569 rg 512 249 Td (Ledger 6100670) Tj ET
+BT /F1 20 Tf 0.7294 0.7686 0.7529 rg 512 206 Td (One approval failed simulation.) Tj ET
+BT /F1 20 Tf 0.7294 0.7686 0.7529 rg 512 178 Td (With two, the installed hash matched) Tj ET
+BT /F1 20 Tf 0.7294 0.7686 0.7529 rg 512 150 Td (at the same contract address.) Tj ET
+BT /F1 19 Tf 0.7294 0.7686 0.7529 rg 50 83 Td (Different builds. Two test credentials in one browser, not two independent reviewers.) Tj ET
+BT /F2 19 Tf 0.6078 0.9608 0.7725 rg 50 44 Td (Inspect the Testnet receipt  >) Tj ET
+endstream
+endobj
+19 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 960 540] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 18 0 R /Annots [17 0 R] >>
+endobj
+20 0 obj
+<< /Type /Annot /Subtype /Link /Rect [405 93 669 144] /Border [0 0 0] /A << /S /URI /URI (https://github.com/DNO8/ReleaseProof) >> >>
+endobj
+21 0 obj
+<< /Length 1270 >>
+stream
+0.0627 0.0667 0.0706 rg 0 0 960 540 re f
+0.6078 0.9608 0.7725 RG 3.355 w 1 J 1 j 52.49 503.19 m 59.81 503.19 l 67.13 495.26 l 80.55 508.68 l S
+0.6078 0.9608 0.7725 RG 3.355 w 1 J 1 j 52.49 493.43 m 59.2 493.43 l 67.13 485.5 l 80.55 498.92 l S
+BT /F2 21 Tf 0.9569 0.9608 0.9569 rg 93 488 Td (ReleaseProof) Tj ET
+BT /F3 15 Tf 0.6078 0.9608 0.7725 rg 677 490 Td (               TEAM) Tj ET
+BT /F3 15 Tf 0.7294 0.7686 0.7529 rg 871 490 Td (07/8) Tj ET
+0.2039 0.2275 0.2314 rg 50 460 860 1 re f
+0.6078 0.9608 0.7725 rg 50 460 752.5 2 re f
+0.6078 0.9608 0.7725 RG 25.575000000000003 w 1 J 1 j 89.85 298.35 m 145.65 298.35 l 201.45000000000002 237.89999999999998 l 303.75 340.2 l S
+0.6078 0.9608 0.7725 RG 25.575000000000003 w 1 J 1 j 89.85 223.95 m 141 223.95 l 201.45000000000002 163.5 l 303.75 265.79999999999995 l S
+BT /F3 18 Tf 0.6078 0.9608 0.7725 rg 405 346 Td (GITHUB) Tj ET
+BT /F2 92 Tf 0.9569 0.9608 0.9569 rg 400 252 Td (DNO8) Tj ET
+BT /F1 24 Tf 0.7294 0.7686 0.7529 rg 405 196 Td (github.com/DNO8/ReleaseProof) Tj ET
+0.6078 0.9608 0.7725 rg 405 93 264 51 re f
+BT /F2 19 Tf 0.0627 0.0667 0.0706 rg 423 111 Td (Explore the repository) Tj ET
+0.0627 0.0667 0.0706 RG 2 w 1 J 1 j 634 112 m 648 126 l 648 114 l S
+0.0627 0.0667 0.0706 RG 2 w 1 J 1 j 636 126 m 648 126 l S
+endstream
+endobj
+22 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 960 540] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 21 0 R /Annots [20 0 R] >>
+endobj
+23 0 obj
+<< /Type /Annot /Subtype /Link /Rect [50 41 280 92] /Border [0 0 0] /A << /S /URI /URI (https://releaseproof-stellar.vercel.app/#playground) >> >>
+endobj
+24 0 obj
+<< /Type /Annot /Subtype /Link /Rect [306 41 896 91] /Border [0 0 0] /A << /S /URI /URI (https://releaseproof-stellar.vercel.app/#playground) >> >>
+endobj
+25 0 obj
+<< /Length 1787 >>
+stream
+0.0627 0.0667 0.0706 rg 0 0 960 540 re f
+0.6078 0.9608 0.7725 RG 3.355 w 1 J 1 j 52.49 503.19 m 59.81 503.19 l 67.13 495.26 l 80.55 508.68 l S
+0.6078 0.9608 0.7725 RG 3.355 w 1 J 1 j 52.49 493.43 m 59.2 493.43 l 67.13 485.5 l 80.55 498.92 l S
+BT /F2 21 Tf 0.9569 0.9608 0.9569 rg 93 488 Td (ReleaseProof) Tj ET
+BT /F3 15 Tf 0.6078 0.9608 0.7725 rg 677 490 Td (         NEXT STEPS) Tj ET
+BT /F3 15 Tf 0.7294 0.7686 0.7529 rg 871 490 Td (08/8) Tj ET
+0.2039 0.2275 0.2314 rg 50 460 860 1 re f
+0.6078 0.9608 0.7725 rg 50 460 860 2 re f
+BT /F2 43 Tf 0.9569 0.9608 0.9569 rg 50 385 Td (Next: test with two independent people) Tj ET
+0.2039 0.2275 0.2314 rg 50 342 860 1 re f
+BT /F3 20 Tf 0.6078 0.9608 0.7725 rg 50 296 Td (01) Tj ET
+BT /F2 23 Tf 0.9569 0.9608 0.9569 rg 109 296 Td (Pilot) Tj ET
+BT /F1 21 Tf 0.7294 0.7686 0.7529 rg 325 296 Td (Pair a maintainer and reviewer on separate devices.) Tj ET
+0.2039 0.2275 0.2314 rg 50 259 860 1 re f
+BT /F3 20 Tf 0.6078 0.9608 0.7725 rg 50 213 Td (02) Tj ET
+BT /F2 23 Tf 0.9569 0.9608 0.9569 rg 109 213 Td (Swap the file) Tj ET
+BT /F1 21 Tf 0.7294 0.7686 0.7529 rg 325 213 Td (Check that neither approval transfers to the new file.) Tj ET
+0.2039 0.2275 0.2314 rg 50 176 860 1 re f
+BT /F3 20 Tf 0.6078 0.9608 0.7725 rg 50 130 Td (03) Tj ET
+BT /F2 23 Tf 0.9569 0.9608 0.9569 rg 109 130 Td (Check the result) Tj ET
+BT /F1 21 Tf 0.7294 0.7686 0.7529 rg 325 130 Td (Compare the installed hash to both sets of records.) Tj ET
+0.6078 0.9608 0.7725 rg 50 41 230 51 re f
+BT /F2 19 Tf 0.0627 0.0667 0.0706 rg 68 59 Td (Try the demo) Tj ET
+0.0627 0.0667 0.0706 RG 2 w 1 J 1 j 245 60 m 259 74 l 259 62 l S
+0.0627 0.0667 0.0706 RG 2 w 1 J 1 j 247 74 m 259 74 l S
+BT /F3 19 Tf 0.6078 0.9608 0.7725 rg 311 60 Td (releaseproof-stellar.vercel.app/#playground) Tj ET
+endstream
+endobj
+26 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 960 540] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 25 0 R /Annots [23 0 R 24 0 R] >>
+endobj
+xref
+0 27
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000164 00000 n 
+0000000234 00000 n 
+0000000309 00000 n 
+0000000382 00000 n 
+0000000545 00000 n 
+0000002318 00000 n 
+0000002480 00000 n 
+0000004045 00000 n 
+0000004203 00000 n 
+0000005819 00000 n 
+0000005978 00000 n 
+0000007794 00000 n 
+0000007953 00000 n 
+0000009557 00000 n 
+0000009716 00000 n 
+0000009877 00000 n 
+0000011773 00000 n 
+0000011938 00000 n 
+0000012088 00000 n 
+0000013410 00000 n 
+0000013575 00000 n 
+0000013738 00000 n 
+0000013902 00000 n 
+0000015741 00000 n 
+trailer
+<< /Size 27 /Root 1 0 R >>
+startxref
+15913
+%%EOF

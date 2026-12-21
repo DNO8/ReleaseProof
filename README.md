@@ -1,19 +1,26 @@
 # ReleaseProof
 
-**Two people approve the exact WASM. Soroban decides whether the contract can upgrade.**
+**Deploy exactly what you approved.**
 
-ReleaseProof is a Stellar builder tool for teams that maintain upgradeable smart contracts. A review in GitHub can say the code was approved, but it does not enforce which binary gets installed. ReleaseProof makes two distinct approvals a condition of the upgrade itself, bound to the network, contract, proposal nonce and SHA-256 of the candidate WASM. A reviewer can independently check what ended up on-chain.
+ReleaseProof helps teams upgrading Soroban contracts prevent a file swap after code review. A maintainer and reviewer approve the same WASM file with separate passkeys. The contract checks both approvals before installing it. An AI assistant can suggest code, but never signs.
+
+[Try the app without signing](https://releaseproof-stellar.vercel.app/#playground) · [Demo video (2:15, MP4)](https://raw.githubusercontent.com/DNO8/ReleaseProof/main/presentation/ReleaseProof-demo.mp4) · [Pitch deck (PDF)](presentation/ReleaseProof.pdf)
+
+**Stellar Testnet:** [Inspect the receipt](https://releaseproof-stellar.vercel.app/#evidence) · [Transaction](https://stellar.expert/explorer/testnet/tx/1ab73dc8e22aa080375ed97700161b090332ce683ef792729aff3c62f4644984) · [Contract](https://stellar.expert/explorer/testnet/contract/CBEIMXI3HCLQITSWECTIW4QD6PSCTSGH67NBH77L5HFHWB6X3SJV2ZR5)
+
+[![Browser simulation: a different WASM hash blocks the upgrade and requires two new approvals.](presentation/blocked.png)](https://releaseproof-stellar.vercel.app/#playground)
 
 ## Judge walkthrough · about one minute
 
-> [!TIP]
-> **No second device, wallet, or signing required.** Open the [demo](https://releaseproof-stellar.vercel.app/) and click through **Prepare → Await review → Updated** in the terminal. This is a manual replay with illustrated roles and evidence from a real Testnet run, not a recording of two people.
+**Try replacing the approved file.** Open the [hosted playground](https://releaseproof-stellar.vercel.app/#playground). This is an in-memory simulation: no wallet, WASM execution or transaction. The hosted interface differs from the [local checkout](#run-locally).
 
-1. **Maintainer:** the existing contract runs v1. The maintainer prepares the v2 WASM, proposes its SHA-256 for that same contract, and waits for the reviewer.
-2. **Waiting for review:** one authorization was not enough. Soroban rejected the simulation, no upgrade transaction was broadcast, and v1 stayed active.
-3. **Reviewer and result:** the reviewer authorizes that same candidate with a separate passkey. The successful upgrade kept the contract address and installed the approved WASM. Open the [confirmed transaction](https://stellar.expert/explorer/testnet/tx/1ab73dc8e22aa080375ed97700161b090332ce683ef792729aff3c62f4644984) and compare the candidate hash in the [recorded run](web/evidence/vercel-testnet.json) with the [read-only ledger check](#verify-the-result).
+1. Choose **View Rust diff** to inspect the new `increment_by(amount)` method. Close the diff. Select **Review as maintainer** → **Simulate approval** → **Test blocking**. One approval cannot upgrade the contract.
+2. Choose **Swap WASM**. The replacement has **0/2** approvals. **Restore original v2** brings back the original approval and takes you to the reviewer.
+3. Choose **Review as reviewer** → **Simulate approval** → **Simulate upgrade**. The counter stays at **7**. **Increment counter +1** reaches **8**; **Simulate increment_by(5)** reaches **13**.
 
-The historical run used two distinct test credentials in one browser, not two independent reviewers or devices. If a Testnet reset makes the historical transaction unavailable, the fixture remains a record of the earlier test, not a live proof. The interactive demo can generate a fresh receipt.
+**Check the separate Testnet run.** In the [recorded run](web/evidence/vercel-testnet.json), one authorization failed simulation without a broadcast. With two approvals, ledger **6100670** recorded an upgrade at the same address. The installed WASM matched the approved SHA-256. Approvals bind the network, contract, proposal nonce and file hash. [Verify the result independently](#verify-the-result).
+
+The historical run used different builds and two distinct test credentials in one browser, not two independent reviewers or devices. If Testnet resets, the record remains evidence of that run, not of the current contract state.
 
 ## How a team would use it
 
@@ -48,7 +55,7 @@ The [demo](https://releaseproof-stellar.vercel.app/) opens in English. Choose **
 1. Select **Start demo**. Friendbot supplies test XLM for the temporary account. Keep the tab open: the fee key exists only in that page's memory.
 2. Create two distinct passkeys, one for the maintainer and one for the reviewer. Creating a passkey does not approve an update. Prepare the v1-to-v2 proposal to deploy your test contract.
 3. Approve as the maintainer and select **Check what happens with one approval**. Soroban refuses the simulation, the contract stays in v1, and no upgrade transaction is sent.
-4. Approve as the reviewer and select **Run upgrade with two approvals**. The receipt keeps both approvals, the observed version change, the verified WASM and the explorer link together.
+4. Approve as the reviewer and select **Run upgrade with two approvals**. On the hosted demo, review the upgrade fee before choosing **Confirm and send**. The receipt keeps both approvals, the observed version change, the verified WASM and the explorer link together.
 
 > [!IMPORTANT]
 > **Testnet and local ZK are separate results.** The hosted flow makes both smart-wallet approvals visible on Stellar Testnet. The private flow verified actual two-passkey approvals with a real ZK proof and changed the WASM in a **local Soroban VM**; it is not deployed or runnable from the public demo. Two test credentials are not proof that two people independently reviewed the code.
